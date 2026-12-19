@@ -1,6 +1,5 @@
 # Directoare și fișiere generate de CMake/Ninja
 /build/
-/docs/
 /build-*/
 /cmake-build-*/
 /CMakeUserPresets.json
@@ -15,7 +14,10 @@
 /Testing/
 *_autogen/
 
-AGENTS.md
+# Documentație locală, cu excepția specificației JSON
+/docs/*
+!/docs/JSON_FORMAT.md
+/AGENTS.md
 
 # Configurații locale Qt Creator și cache
 /.qtcreator/

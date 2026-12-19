@@ -3,56 +3,56 @@
 ![Qt 6.9.3](https://img.shields.io/badge/Qt-6.9.3-41CD52?logo=qt&logoColor=white)
 ![C++20](https://img.shields.io/badge/C%2B%2B-20-00599C?logo=cplusplus&logoColor=white)
 ![CMake 3.21+](https://img.shields.io/badge/CMake-3.21%2B-064F8C?logo=cmake&logoColor=white)
-![Platforme: Linux și Windows](https://img.shields.io/badge/Platforme-Linux%20%7C%20Windows-64748B)
+![Platforms: Linux and Windows](https://img.shields.io/badge/Platforms-Linux%20%7C%20Windows-64748B)
 
-JSONDesigner este un editor vizual C++/Qt pentru machete de documente tabelare în format JSON, inspirat de editorul de machete din 1C:Предприятие. Poate fi folosit ca aplicație independentă sau integrat într-o altă aplicație C++/Qt.
+JSONDesigner is a visual C++/Qt editor for JSON-based tabular report templates, inspired by the template editor in 1C:Enterprise. It can run as a standalone application or be integrated into another C++/Qt application.
 
-- Editează celule, formatare, imagini și regiuni denumite într-un editor tabelar cu Undo/Redo.
-- Generează documente din machete cu parametri și regiuni repetabile, fără a modifica macheta.
-- Previzualizează documentul paginat, configurează pagina, tipărește sau exportă în PDF și XLSX.
+- Edit cells, formatting, images, and named regions in a table editor with undo and redo.
+- Generate documents from templates with parameters and repeatable regions without changing the original template.
+- Preview paginated documents, adjust page settings, print, and export to PDF or XLSX.
 
-## Cerințe
+## Requirements
 
-- Linux (Debian) sau Windows.
-- Compilator cu suport C++20, compatibil cu kitul Qt instalat.
-- Qt 6.9.3: Core, Gui, Widgets, PrintSupport și LinguistTools; Qt Test pentru teste.
-- CMake 3.21+, Ninja și ccache.
+- Linux (Debian) or Windows.
+- A C++20 compiler compatible with the installed Qt kit.
+- Qt 6.9.3: Core, Gui, Widgets, PrintSupport, and LinguistTools. Qt Test is required to build the tests.
+- CMake 3.21+, Ninja, and ccache.
 
-## Compilare și utilizare
+## Build and run
 
-Din rădăcina proiectului, indică prin `CMAKE_PREFIX_PATH` directorul kitului Qt 6.9.3 (de exemplu, cel care conține `lib/cmake/Qt6`):
+From the project root, set `CMAKE_PREFIX_PATH` to the Qt 6.9.3 kit directory (for example, the directory containing `lib/cmake/Qt6`):
 
 ```sh
-cmake -S . -B build/local -G Ninja -DCMAKE_PREFIX_PATH="/cale/către/kitul-Qt" -DJSONDESIGNER_BUILD_TESTS=ON
+cmake -S . -B build/local -G Ninja -DCMAKE_PREFIX_PATH="/path/to/Qt-kit" -DJSONDESIGNER_BUILD_TESTS=ON
 cmake --build build/local --parallel
 ctest --test-dir build/local --output-on-failure
 ```
 
-Configurează o singură dată pentru fiecare kit. Pentru compilările ulterioare, refolosește directorul de build.
+Configure once per kit, then reuse the build directory for incremental builds.
 
-Aplicația pornește cu [macheta de factură inclusă](examples/invoice.json) dacă nu primește un fișier. Pe Linux:
+The application opens the [included invoice template](examples/invoice.json) if no file is specified. On Linux:
 
 ```sh
 ./build/local/app/JSONDesignerApp
 ./build/local/app/JSONDesignerApp examples/invoice.json
 ```
 
-Pe Windows, executabilul este `build/local/app/JSONDesignerApp.exe` pentru configurația Ninja de mai sus.
+On Windows, the Ninja configuration above produces `build/local/app/JSONDesignerApp.exe`.
 
-Pentru a verifica dacă o machetă își păstrează conținutul JSON la încărcare și salvare fără editare, folosește comanda de mai jos. Fișierul original nu este modificat.
+To check whether loading and saving a template without edits preserves its JSON content, run the command below. It does not modify the original file.
 
 ```sh
 ./build/local/app/JSONDesignerApp --check-compatibility examples/invoice.json
 ```
 
-## Componente
+## Components
 
-| Target CMake | Rol |
+| CMake target | Role |
 | --- | --- |
-| `JSONDesignerCore` | Modelul documentului, serializare, validare, generare și paginare. Nu depinde de Qt Widgets. |
-| `JSONDesignerWidgets` | Editorul, previzualizarea și tipărirea. |
-| `JSONDesignerApp` | Aplicația grafică independentă. |
+| `JSONDesignerCore` | Document model, serialization, validation, generation, and pagination. Does not depend on Qt Widgets. |
+| `JSONDesignerWidgets` | Editor, preview, and printing. |
+| `JSONDesignerApp` | Standalone graphical application. |
 
-Pentru integrare prin `add_subdirectory()`, leagă aplicația gazdă la `JSONDesignerCore` sau `JSONDesignerWidgets`, în funcție de necesități. Opțiunea `JSONDESIGNER_BUILD_APP` este activată implicit doar la compilarea proiectului ca proiect principal.
+To integrate JSONDesigner using `add_subdirectory()`, link the host application against `JSONDesignerCore` or `JSONDesignerWidgets`, depending on your needs. The `JSONDESIGNER_BUILD_APP` option is enabled by default only when JSONDesigner is the top-level CMake project.
 
-Formatul machetelor este descris în [specificația JSON](docs/JSON_FORMAT.md).
+See the [JSON format specification](docs/JSON_FORMAT.md) (in Romanian) for details on the template format.
