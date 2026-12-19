@@ -10,6 +10,13 @@ class ReportPreviewWidget final : public QAbstractScrollArea {
     Q_OBJECT
 public:
     explicit ReportPreviewWidget(QWidget *parent = nullptr);
+    // Reține o copie a raportului și revine la prima pagină, fără a schimba zoomul.
+    void setBook(const ReportBook &book);
+    [[nodiscard]] int pageCount() const { return m_book ? m_book->pageCount() : 0; }
+    // Indice global de la zero. Fără pagini, indicele rămâne zero.
+    [[nodiscard]] int pageIndex() const { return m_pageIndex; }
+    void setPageIndex(int index);
+
     static void showDocument(QWidget *parent, const ReportTableView &view,
                              const ReportEngine::Parameters &values = {});
     static void showDocument(QWidget *parent, const ReportDocument &document,

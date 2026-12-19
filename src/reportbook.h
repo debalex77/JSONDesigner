@@ -16,6 +16,9 @@ public:
     explicit ReportBook(const QList<Sheet> &sheets);
     ReportBook(const ReportRenderer &renderer, const ReportPagination &plan);
 
+    // Metadată pentru export și tipărire; nu se scrie în machetă.
+    [[nodiscard]] const QString &title() const { return m_title; }
+    void setTitle(const QString &title) { m_title = title; }
     [[nodiscard]] const QString &error() const { return m_error; }
     [[nodiscard]] const QString &formatWarning() const { return m_formatWarning; }
     [[nodiscard]] int pageCount() const { return m_error.isEmpty() ? m_pageCount : 0; }
@@ -36,6 +39,7 @@ private:
 
     QList<PlannedSheet> m_sheets;
     int m_pageCount = 0;
+    QString m_title;
     QString m_error;
     QString m_formatWarning;
 };

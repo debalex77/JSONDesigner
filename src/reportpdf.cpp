@@ -24,7 +24,8 @@ QString ReportPdf::save(const QString &path, const ReportBook &book)
         return file.errorString();
     {
         QPdfWriter writer(&file);
-        writer.setCreator(QStringLiteral("JSONDesigner"));
+        writer.setCreator(QCoreApplication::applicationName());
+        writer.setTitle(book.title());
         writer.setResolution(600);
 
         // Marginile machetei sunt desenate de paintPage.

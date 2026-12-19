@@ -24,10 +24,26 @@ ReportPreviewWidget::ReportPreviewWidget(QWidget *parent) : QAbstractScrollArea(
     setFocusPolicy(Qt::StrongFocus);
 }
 
+void ReportPreviewWidget::setBook(const ReportBook &book)
+{
+    m_book = book;
+    m_renderer.reset();
+    m_singleSheetPaper = QSizeF(0, 0);
+    setPageIndex(0);
+}
+
+void ReportPreviewWidget::setPageIndex(int index)
+{
+    m_pageIndex = qBound(0, index, qMax(0, pageCount() - 1));
+    horizontalScrollBar()->setValue(0);
+    verticalScrollBar()->setValue(0);
+    updateRanges();
+}
+
 QSizeF ReportPreviewWidget::documentSize() const
 {
     if (m_book)
-        return m_book->pageCount() ? m_book->paperSize(m_pageIndex) : m_singleSheetPaper;
+        return pageCount() ? m_book->paperSize(pageIndex()) : m_singleSheetPaper;
     return m_renderer ? m_renderer->sizeMm() : QSizeF(0, 0);
 }
 
@@ -211,7 +227,7 @@ void ReportPreviewWidget::showPreview(QWidget *parent,
     if (sheet)
         canvas->m_renderer.emplace(sheet->document, sheet->parameters, sheet->images, sheet->fallback);
     else
-        canvas->m_book = std::get<ReportBook>(source);
+        canvas->setBook(std::get<ReportBook>(source));
     ui.printReport->setVisible(paged);
     ui.exportPdf->setVisible(paged);
     ui.exportXlsx->setVisible(sheet);
@@ -234,17 +250,13 @@ void ReportPreviewWidget::showPreview(QWidget *parent,
         dialog.setWindowTitle(tr("Previzualizare pe pagini"));
         ui.previewZoom->setMinimum(1);
         const auto navigate = [&ui, canvas, updateDimensions] {
-            const int count = canvas->m_book->pageCount();
-            canvas->m_pageIndex = ui.pageNumber->value() - 1;
-            ui.previousPage->setEnabled(canvas->m_pageIndex > 0);
-            ui.nextPage->setEnabled(canvas->m_pageIndex + 1 < count);
-            canvas->horizontalScrollBar()->setValue(0);
-            canvas->verticalScrollBar()->setValue(0);
-            canvas->updateRanges();
+            canvas->setPageIndex(ui.pageNumber->value() - 1);
+            ui.previousPage->setEnabled(canvas->pageIndex() > 0);
+            ui.nextPage->setEnabled(canvas->pageIndex() + 1 < canvas->pageCount());
             updateDimensions();
         };
         const auto refreshPages = [&ui, canvas, navigate] {
-            const int count = canvas->m_book->pageCount();
+            const int count = canvas->pageCount();
             const auto &error = canvas->m_book->error();
             ui.pageError->setText(error.isEmpty() ? canvas->m_book->formatWarning() : error);
             ui.pageError->setVisible(!ui.pageError->text().isEmpty());
@@ -257,7 +269,7 @@ void ReportPreviewWidget::showPreview(QWidget *parent,
         };
         ui.printReport->setShortcut(QKeySequence::Print);
         connect(ui.printReport, &QPushButton::clicked, &scope, [&dialog, canvas] {
-            ReportPrint::showDialog(&dialog, *canvas->m_book, canvas->m_pageIndex + 1);
+            ReportPrint::showDialog(&dialog, *canvas->m_book, canvas->pageIndex() + 1);
         });
         connect(ui.exportPdf, &QPushButton::clicked, &scope, [&dialog, canvas] {
             savePdf(&dialog, *canvas->m_book);

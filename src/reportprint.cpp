@@ -32,6 +32,14 @@ bool setPaper(QPrinter &printer, QSizeF paper)
     return layout.isValid() && printer.setPageLayout(layout) && paperMatches(printer, paper);
 }
 
+void setDocumentName(QPrinter &printer, const ReportBook &book)
+{
+    if (!book.title().isEmpty())
+        printer.setDocName(book.title());
+    else if (printer.docName().isEmpty())
+        printer.setDocName(QCoreApplication::applicationName());
+}
+
 QString printBook(QPrinter &printer, const ReportBook &book, int currentPage, bool checkDialogPaper)
 {
     if (const auto error = validate(book.error(), book.pageCount()); !error.isEmpty())
@@ -80,6 +88,7 @@ QString printBook(QPrinter &printer, const ReportBook &book, int currentPage, bo
     if (!checkDialogPaper && !setPaper(printer, paper))
         return QCoreApplication::translate("ReportPrint", "Imprimanta nu acceptă formatul paginii.");
 
+    setDocumentName(printer, book);
     QPainter painter;
     if (!painter.begin(&printer))
         return QCoreApplication::translate("ReportPrint", "Nu se poate începe tipărirea.");
@@ -123,7 +132,6 @@ QString printBook(QPrinter &printer, const ReportBook &book, int currentPage, bo
 void showBookDialog(QWidget *parent, const ReportBook &book, int currentPage, bool checkDialogPaper)
 {
     QPrinter printer(QPrinter::HighResolution);
-    printer.setDocName(QStringLiteral("JSONDesigner"));
     const auto title = QCoreApplication::translate("ReportPrint", "Tipărire");
     if (const auto error = validate(book.error(), book.pageCount()); !error.isEmpty()) {
         QMessageBox::warning(parent, title, error);
@@ -134,6 +142,7 @@ void showBookDialog(QWidget *parent, const ReportBook &book, int currentPage, bo
                              QCoreApplication::translate("ReportPrint", "Imprimanta nu acceptă formatul paginii."));
         return;
     }
+    setDocumentName(printer, book);
     QPrintDialog dialog(&printer, parent);
     dialog.setWindowTitle(title);
     dialog.setMinMax(1, book.pageCount());

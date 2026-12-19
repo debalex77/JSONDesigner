@@ -45,6 +45,7 @@
 #include <QSignalSpy>
 #include <QSpinBox>
 #include <QStyleOptionComboBox>
+#include <QStringEncoder>
 #include <QTemporaryDir>
 #include <QTabWidget>
 #include <QTest>
@@ -249,6 +250,76 @@ class ReportTest : public QObject {
         printer.setPageSize(QPageSize(QPageSize::A4));
         QVERIFY(!ReportPrint::print(printer, renderer, plan).isEmpty());
         QCOMPARE(doc.json(), original);
+    }
+
+    void embeddedPreview() {
+        const auto document = ReportDocument::create(4, 2, 100, 20);
+        ReportPageSettings portrait;
+        auto landscape = portrait;
+        landscape.landscape = true;
+        QWidget host;
+        ReportPreviewWidget preview(&host);
+        QCOMPARE(preview.pageCount(), 0);
+        preview.setBook(ReportBook({{document, portrait}, {document, landscape}}));
+        const int count = preview.pageCount();
+        QVERIFY(count > 2);
+        QCOMPARE(preview.pageIndex(), 0);
+        QCOMPARE(preview.documentSize(), portrait.orientedSize());
+        preview.setZoom(15);
+        preview.setPageIndex(count);
+        QCOMPARE(preview.pageIndex(), count - 1);
+        QCOMPARE(preview.documentSize(), landscape.orientedSize());
+        preview.setPageIndex(-1);
+        QCOMPARE(preview.pageIndex(), 0);
+        preview.setPageIndex(count - 1);
+        preview.setBook(ReportBook({{document, portrait}}));
+        QCOMPARE(preview.pageIndex(), 0);
+        QCOMPARE(preview.documentSize(), portrait.orientedSize());
+        QCOMPARE(preview.zoom(), 15);
+        preview.setBook(ReportBook(QList<ReportBook::Sheet>{}));
+        QCOMPARE(preview.pageCount(), 0);
+        QCOMPARE(preview.pageIndex(), 0);
+        QCOMPARE(preview.documentSize(), QSizeF(0, 0));
+    }
+
+    void hostOutputMetadata() {
+        const auto document = ReportDocument::create(1, 1, 10, 20);
+        ReportBook book({{document}});
+        const auto title = QStringLiteral("Factură fiscală");
+        const auto creator = QStringLiteral("Aplicație gazdă");
+        book.setTitle(title);
+
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const auto pdfPath = dir.filePath("export.pdf");
+        const auto previousName = QCoreApplication::applicationName();
+        QCoreApplication::setApplicationName(creator);
+        const auto error = ReportPdf::save(pdfPath, book);
+        QCoreApplication::setApplicationName(previousName);
+        QVERIFY2(error.isEmpty(), qPrintable(error));
+        QFile pdf(pdfPath);
+        QVERIFY(pdf.open(QIODevice::ReadOnly));
+        const auto data = pdf.readAll();
+        const auto pdfString = [](const QString &value) -> QByteArray {
+            QStringEncoder encode(QStringConverter::Utf16BE, QStringConverter::Flag::WriteBom);
+            return encode(value);
+        };
+        QVERIFY(data.contains("/Title (" + pdfString(title) + ')'));
+        QVERIFY(data.contains("/Creator (" + pdfString(creator) + ')'));
+
+        QPrinter printer(QPrinter::HighResolution);
+        printer.setOutputFormat(QPrinter::PdfFormat);
+        printer.setOutputFileName(dir.filePath("tipar.pdf"));
+        printer.setDocName(QStringLiteral("Titlu din aplicație"));
+        const auto printError = ReportPrint::print(printer, book);
+        QVERIFY2(printError.isEmpty(), qPrintable(printError));
+        QCOMPARE(printer.docName(), title);
+
+        book.setTitle({});
+        const auto customName = QStringLiteral("Alt titlu");
+        printer.setDocName(customName);
+        QVERIFY(ReportPrint::print(printer, book).isEmpty());
+        QCOMPARE(printer.docName(), customName);
     }
 
     void bookWithMixedOrientations() {
