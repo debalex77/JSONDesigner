@@ -228,7 +228,7 @@ void ReportRenderer::drawBorders(QPainter &painter, const QRectF &rect,
     auto edge = [&b, &painter, scale](const char *key, QPointF start, QPointF end, QPointF inward)
     {
         const auto style = static_cast<ReportBorder>(b.value(key).toInt());
-        QPen pen(QColor(Qt::black));
+        QPen pen{QColor(Qt::black)};
         pen.setCapStyle(Qt::FlatCap);
         int weight = 1;
         switch (style) {
