@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>PageSettingsDialog</class>
+ <widget class="QDialog" name="PageSettingsDialog">
+  <property name="windowTitle"><string>Configurarea paginii</string></property>
+  <layout class="QVBoxLayout" name="layout">
+   <item><widget class="QTabWidget" name="pageTabs">
+    <widget class="QWidget" name="paperTab">
+     <attribute name="title"><string>Pagină</string></attribute>
+     <layout class="QVBoxLayout" name="paperTabLayout">
+   <item><widget class="QGroupBox" name="paper">
+    <property name="title"><string>Hârtie</string></property>
+    <layout class="QGridLayout" name="paperLayout">
+     <item row="0" column="0"><widget class="QLabel" name="paperSizeLabel">
+      <property name="text"><string>Format</string></property>
+      <property name="buddy"><cstring>paperSize</cstring></property>
+     </widget></item>
+     <item row="0" column="1"><widget class="QComboBox" name="paperSize">
+      <item><property name="text"><string notr="true">A3</string></property></item>
+      <item><property name="text"><string notr="true">A4</string></property></item>
+      <item><property name="text"><string notr="true">A5</string></property></item>
+      <item><property name="text"><string notr="true">A6</string></property></item>
+      <item><property name="text"><string notr="true">Letter</string></property></item>
+      <item><property name="text"><string>Personalizat</string></property></item>
+     </widget></item>
+     <item row="0" column="2"><widget class="QLabel" name="orientationLabel">
+      <property name="text"><string>Orientare</string></property>
+      <property name="buddy"><cstring>orientation</cstring></property>
+     </widget></item>
+     <item row="0" column="3"><widget class="QComboBox" name="orientation">
+      <item><property name="text"><string>Portret</string></property></item>
+      <item><property name="text"><string>Peisaj</string></property></item>
+     </widget></item>
+     <item row="1" column="0"><widget class="QLabel" name="paperWidthLabel">
+      <property name="text"><string>Lățime</string></property>
+      <property name="buddy"><cstring>paperWidth</cstring></property>
+     </widget></item>
+     <item row="1" column="1"><widget class="QDoubleSpinBox" name="paperWidth">
+      <property name="minimum"><double>0.01</double></property>
+      <property name="maximum"><double>99999.99</double></property>
+      <property name="suffix"><string notr="true"> mm</string></property>
+     </widget></item>
+     <item row="1" column="2"><widget class="QLabel" name="paperHeightLabel">
+      <property name="text"><string>Înălțime</string></property>
+      <property name="buddy"><cstring>paperHeight</cstring></property>
+     </widget></item>
+     <item row="1" column="3"><widget class="QDoubleSpinBox" name="paperHeight">
+      <property name="minimum"><double>0.01</double></property>
+      <property name="maximum"><double>99999.99</double></property>
+      <property name="suffix"><string notr="true"> mm</string></property>
+     </widget></item>
+    </layout>
+   </widget></item>
+   <item><widget class="QGroupBox" name="margins">
+    <property name="title"><string>Margini</string></property>
+    <layout class="QGridLayout" name="marginsLayout">
+     <item row="0" column="0"><widget class="QLabel" name="leftLabel">
+      <property name="text"><string>Stânga</string></property>
+      <property name="buddy"><cstring>left</cstring></property>
+     </widget></item>
+     <item row="0" column="1"><widget class="QDoubleSpinBox" name="left">
+      <property name="minimum"><double>0</double></property>
+      <property name="maximum"><double>99999.99</double></property>
+      <property name="suffix"><string notr="true"> mm</string></property>
+     </widget></item>
+     <item row="0" column="2"><widget class="QLabel" name="rightLabel">
+      <property name="text"><string>Dreapta</string></property>
+      <property name="buddy"><cstring>right</cstring></property>
+     </widget></item>
+     <item row="0" column="3"><widget class="QDoubleSpinBox" name="right">
+      <property name="minimum"><double>0</double></property>
+      <property name="maximum"><double>99999.99</double></property>
+      <property name="suffix"><string notr="true"> mm</string></property>
+     </widget></item>
+     <item row="1" column="0"><widget class="QLabel" name="topLabel">
+      <property name="text"><string>Sus</string></property>
+      <property name="buddy"><cstring>top</cstring></property>
+     </widget></item>
+     <item row="1" column="1"><widget class="QDoubleSpinBox" name="top">
+      <property name="minimum"><double>0</double></property>
+      <property name="maximum"><double>99999.99</double></property>
+      <property name="suffix"><string notr="true"> mm</string></property>
+     </widget></item>
+     <item row="1" column="2"><widget class="QLabel" name="bottomLabel">
+      <property name="text"><string>Jos</string></property>
+      <property name="buddy"><cstring>bottom</cstring></property>
+     </widget></item>
+     <item row="1" column="3"><widget class="QDoubleSpinBox" name="bottom">
+      <property name="minimum"><double>0</double></property>
+      <property name="maximum"><double>99999.99</double></property>
+      <property name="suffix"><string notr="true"> mm</string></property>
+     </widget></item>
+    </layout>
+   </widget></item>
+   <item><widget class="QGroupBox" name="scaling">
+    <property name="title"><string>Scalare</string></property>
+    <layout class="QGridLayout" name="scalingLayout">
+     <item row="0" column="0"><widget class="QLabel" name="scaleLabel">
+      <property name="text"><string>Scară</string></property>
+      <property name="buddy"><cstring>scale</cstring></property>
+     </widget></item>
+     <item row="0" column="1"><widget class="QDoubleSpinBox" name="scale">
+      <property name="minimum"><double>0.01</double></property>
+      <property name="maximum"><double>99999.99</double></property>
+      <property name="suffix"><string notr="true"> %</string></property>
+     </widget></item>
+     <item row="0" column="2"><widget class="QCheckBox" name="fitToWidth">
+      <property name="text"><string>Ajustează la lățimea paginii</string></property>
+     </widget></item>
+     <item row="1" column="2"><widget class="QCheckBox" name="fitToPage">
+      <property name="text"><string>Încadrează pe o singură pagină</string></property>
+     </widget></item>
+     <item row="2" column="0" colspan="3"><widget class="QCheckBox" name="centerHorizontally">
+      <property name="text"><string>Centrează pe orizontală</string></property>
+     </widget></item>
+     <item row="3" column="0" colspan="3"><widget class="QCheckBox" name="centerVertically">
+      <property name="text"><string>Centrează pe verticală</string></property>
+     </widget></item>
+    </layout>
+   </widget></item>
+     </layout>
+    </widget>
+    <widget class="QWidget" name="headerTab">
+     <attribute name="title"><string>Antetul paginii</string></attribute>
+    </widget>
+    <widget class="QWidget" name="footerTab">
+     <attribute name="title"><string>Subsolul paginii</string></attribute>
+    </widget>
+   </widget></item>
+   <item><widget class="QLabel" name="summary"><property name="wordWrap"><bool>true</bool></property></widget></item>
+   <item><widget class="QDialogButtonBox" name="buttons">
+    <property name="standardButtons"><set>QDialogButtonBox::Cancel|QDialogButtonBox::Ok</set></property>
+   </widget></item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

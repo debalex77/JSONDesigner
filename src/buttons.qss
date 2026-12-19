@@ -1,0 +1,76 @@
+
+/* ---------------- QToolButton  ---------------- */
+
+QToolBar {
+    spacing: 3px;
+    padding: 4px;
+    border: none;
+}
+
+QToolBar::separator {
+    background: palette(mid);
+    width: 1px;
+    margin: 5px 2px;
+}
+
+QToolBar QToolButton, QPushButton {
+    background: palette(base);
+    color: palette(button-text);
+    border: 1px solid palette(mid);
+    border-radius: 6px;
+    padding: 5px 8px;
+    min-height: 20px;
+}
+
+QToolBar QToolButton {
+    padding: 4px;
+    min-width: 20px;
+}
+
+QToolBar QToolButton:hover, QPushButton:hover {
+    background: palette(alternate-base);
+    border-color: palette(highlight);
+}
+
+QToolBar QToolButton:checked, QToolBar QToolButton:pressed,
+QPushButton:pressed {
+    background: rgba(66, 151, 230, 55);
+    border-color: palette(highlight);
+}
+
+QToolBar QToolButton[mixed="true"] {
+    border: 1px dashed palette(highlight);
+    background: palette(alternate-base);
+}
+
+QToolBar QToolButton:focus, QPushButton:focus {
+    border: 1px solid palette(highlight);
+}
+
+QToolBar QToolButton:disabled, QPushButton:disabled {
+    background: transparent;
+    color: palette(button-text);
+}
+
+/* ---------------- QToolButton MenuButtonPopup ---------------- */
+
+QToolBar QToolButton[popupMode="1"] {
+    padding-right: 16px;
+}
+
+QToolBar QToolButton::menu-button {
+    subcontrol-origin: border;
+    subcontrol-position: right;
+    width: 13px;
+
+    border: 1px solid palette(mid);
+    border-top-left-radius: 0px;
+    border-bottom-left-radius: 0px;
+    border-top-right-radius: 6px;
+    border-bottom-right-radius: 6px;
+}
+
+QToolBar QToolButton::menu-arrow {
+    width: 7px;
+    height: 7px;
+}

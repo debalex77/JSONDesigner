@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>DocumentPreview</class>
+ <widget class="QDialog" name="DocumentPreview">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>1050</width><height>800</height></rect></property>
+  <property name="windowTitle"><string>Vizualizare document</string></property>
+  <layout class="QVBoxLayout" name="layout">
+   <item><layout class="QHBoxLayout" name="controls">
+    <item><widget class="QLabel" name="dimensions"/></item>
+    <item><spacer name="space"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>24</width><height>1</height></size></property></spacer></item>
+    <item><widget class="QToolButton" name="zoomOut"><property name="text"><string notr="true">−</string></property><property name="toolTip"><string>Micșorează</string></property></widget></item>
+    <item><widget class="QSpinBox" name="previewZoom">
+     <property name="accessibleName"><string>Zoom</string></property>
+     <property name="suffix"><string notr="true"> %</string></property>
+     <property name="minimum"><number>25</number></property>
+     <property name="maximum"><number>400</number></property>
+     <property name="singleStep"><number>25</number></property>
+     <property name="value"><number>100</number></property>
+     <property name="keyboardTracking"><bool>false</bool></property>
+    </widget></item>
+    <item><widget class="QToolButton" name="zoomIn"><property name="text"><string notr="true">+</string></property><property name="toolTip"><string>Mărește</string></property></widget></item>
+    <item><widget class="QPushButton" name="actualSize"><property name="text"><string notr="true">100%</string></property><property name="autoDefault"><bool>false</bool></property></widget></item>
+    <item><widget class="QPushButton" name="fitPage"><property name="text"><string>Pagina întreagă</string></property><property name="autoDefault"><bool>false</bool></property></widget></item>
+    <item><widget class="QPushButton" name="fitWidth"><property name="text"><string>La lățimea ferestrei</string></property><property name="autoDefault"><bool>false</bool></property></widget></item>
+    <item><widget class="QPushButton" name="printReport">
+     <property name="text"><string>Tipărește…</string></property>
+     <property name="autoDefault"><bool>false</bool></property>
+    </widget></item>
+    <item><widget class="QPushButton" name="exportPdf">
+     <property name="text"><string>Exportă PDF…</string></property>
+     <property name="autoDefault"><bool>false</bool></property>
+    </widget></item>
+    <item><widget class="QPushButton" name="exportXlsx">
+     <property name="text"><string>Exportă Excel…</string></property>
+     <property name="autoDefault"><bool>false</bool></property>
+    </widget></item>
+    <item><widget class="QPushButton" name="closePreview"><property name="text"><string>Închide</string></property><property name="autoDefault"><bool>false</bool></property></widget></item>
+   </layout></item>
+   <item><widget class="QWidget" name="navigation">
+    <layout class="QHBoxLayout" name="navLayout">
+     <property name="topMargin"><number>0</number></property>
+     <property name="bottomMargin"><number>0</number></property>
+     <item><widget class="QToolButton" name="previousPage">
+      <property name="text"><string notr="true">◀</string></property>
+      <property name="toolTip"><string>Pagina precedentă (Page Up)</string></property>
+     </widget></item>
+     <item><widget class="QSpinBox" name="pageNumber">
+      <property name="prefix"><string>Pagina </string></property>
+      <property name="minimum"><number>1</number></property>
+      <property name="keyboardTracking"><bool>false</bool></property>
+     </widget></item>
+     <item><widget class="QLabel" name="pageCount"/></item>
+     <item><widget class="QToolButton" name="nextPage">
+      <property name="text"><string notr="true">▶</string></property>
+      <property name="toolTip"><string>Pagina următoare (Page Down)</string></property>
+     </widget></item>
+     <item><spacer name="navSpace"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>1</height></size></property></spacer></item>
+     <item><widget class="QLabel" name="temporary"><property name="text"><string>Doar în previzualizare</string></property></widget></item>
+     <item><widget class="QDoubleSpinBox" name="headerHeight">
+      <property name="prefix"><string>Antet </string></property>
+      <property name="suffix"><string notr="true"> mm</string></property>
+      <property name="minimum"><double>0.01</double></property>
+      <property name="maximum"><double>99999.99</double></property>
+      <property name="singleStep"><double>0.5</double></property>
+      <property name="keyboardTracking"><bool>false</bool></property>
+     </widget></item>
+     <item><widget class="QDoubleSpinBox" name="footerHeight">
+      <property name="prefix"><string>Subsol </string></property>
+      <property name="suffix"><string notr="true"> mm</string></property>
+      <property name="minimum"><double>0.01</double></property>
+      <property name="maximum"><double>99999.99</double></property>
+      <property name="singleStep"><double>0.5</double></property>
+      <property name="keyboardTracking"><bool>false</bool></property>
+     </widget></item>
+    </layout>
+   </widget></item>
+   <item><widget class="QLabel" name="pageError">
+    <property name="textFormat"><enum>Qt::PlainText</enum></property>
+    <property name="wordWrap"><bool>true</bool></property>
+   </widget></item>
+   <item><widget class="ReportPreviewWidget" name="canvas"/></item>
+  </layout>
+ </widget>
+ <customwidgets><customwidget><class>ReportPreviewWidget</class><extends>QAbstractScrollArea</extends><header>reportpreviewwidget.h</header></customwidget></customwidgets>
+ <resources/>
+ <connections/>
+</ui>

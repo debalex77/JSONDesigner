@@ -1,0 +1,41 @@
+#pragma once
+#include "reportpagination.h"
+#include <optional>
+
+// Planul în memorie al unui raport tipăribil. Fiecare foaie are propria grilă.
+class ReportBook {
+public:
+    struct Sheet {
+        ReportDocument document;
+        std::optional<ReportPageSettings> settings;
+        ReportRenderer::Images images;
+        ReportEngine::Parameters parameters;
+        QFont fallback = QFont(QStringLiteral("Arial"), 10);
+    };
+
+    explicit ReportBook(const QList<Sheet> &sheets);
+    ReportBook(const ReportRenderer &renderer, const ReportPagination &plan);
+
+    [[nodiscard]] const QString &error() const { return m_error; }
+    [[nodiscard]] const QString &formatWarning() const { return m_formatWarning; }
+    [[nodiscard]] int pageCount() const { return m_error.isEmpty() ? m_pageCount : 0; }
+    [[nodiscard]] bool hasSingleSheet() const { return m_sheets.size() == 1; }
+    // Indice global de la zero, indiferent de foaia pe care se află pagina.
+    [[nodiscard]] QSizeF paperSize(int index) const;
+    [[nodiscard]] ReportPagination::Page page(int index) const;
+    void paintPage(QPainter &painter, int index, QPointF origin = {}, double zoom = 1.0) const;
+
+private:
+    struct PlannedSheet {
+        int first;
+        ReportRenderer renderer;
+        ReportPagination plan;
+    };
+
+    [[nodiscard]] const PlannedSheet *sheetAt(int index) const;
+
+    QList<PlannedSheet> m_sheets;
+    int m_pageCount = 0;
+    QString m_error;
+    QString m_formatWarning;
+};

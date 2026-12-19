@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>PageBandEditor</class>
+ <widget class="QWidget" name="PageBandEditor">
+  <layout class="QVBoxLayout" name="bandLayout">
+   <item><widget class="QCheckBox" name="enabledBox">
+    <property name="text"><string>Afișează pe fiecare pagină</string></property>
+   </widget></item>
+   <item><widget class="QWidget" name="fields" native="true">
+    <layout class="QGridLayout" name="fieldLayout">
+     <item row="0" column="0"><widget class="QLabel" name="heightLabel">
+      <property name="text"><string>Înălțime</string></property>
+      <property name="buddy"><cstring>bandHeight</cstring></property>
+     </widget></item>
+     <item row="0" column="1"><widget class="QDoubleSpinBox" name="bandHeight">
+      <property name="minimum"><double>0.01</double></property>
+      <property name="maximum"><double>99999.99</double></property>
+      <property name="suffix"><string notr="true"> mm</string></property>
+      <property name="singleStep"><double>0.5</double></property>
+     </widget></item>
+     <item row="0" column="2"><widget class="QLabel" name="fontLabel">
+      <property name="text"><string>Font</string></property>
+      <property name="buddy"><cstring>bandFont</cstring></property>
+     </widget></item>
+     <item row="0" column="3"><widget class="QComboBox" name="bandFont"/></item>
+     <item row="1" column="0"><widget class="QLabel" name="leftTextLabel">
+      <property name="text"><string>Stânga</string></property>
+      <property name="buddy"><cstring>leftText</cstring></property>
+     </widget></item>
+     <item row="1" column="1" colspan="3"><widget class="QLineEdit" name="leftText"/></item>
+     <item row="2" column="0"><widget class="QLabel" name="centerTextLabel">
+      <property name="text"><string>Centru</string></property>
+      <property name="buddy"><cstring>centerText</cstring></property>
+     </widget></item>
+     <item row="2" column="1" colspan="3"><widget class="QLineEdit" name="centerText"/></item>
+     <item row="3" column="0"><widget class="QLabel" name="rightTextLabel">
+      <property name="text"><string>Dreapta</string></property>
+      <property name="buddy"><cstring>rightText</cstring></property>
+     </widget></item>
+     <item row="3" column="1" colspan="3"><widget class="QLineEdit" name="rightText"/></item>
+     <item row="4" column="0" colspan="4"><widget class="QLabel" name="hint">
+      <property name="wordWrap"><bool>true</bool></property>
+      <property name="text"><string>Marcaje disponibile în text: [Organization], [DocumentName], [Date], [User], [Time], [Page], [Pages]. Previzualizarea păstrează marcajele.</string></property>
+     </widget></item>
+    </layout>
+   </widget></item>
+   <item><widget class="QGroupBox" name="previewGroup">
+    <property name="title"><string>Previzualizare</string></property>
+    <layout class="QVBoxLayout" name="previewLayout"/>
+   </widget></item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

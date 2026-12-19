@@ -1,0 +1,48 @@
+# Directoare și fișiere generate de CMake/Ninja
+/build/
+/docs/
+/build-*/
+/cmake-build-*/
+/CMakeUserPresets.json
+/CMakeCache.txt
+/CMakeFiles/
+/CTestTestfile.cmake
+/cmake_install.cmake
+/compile_commands.json
+/build.ninja
+/.ninja_deps
+/.ninja_log
+/Testing/
+*_autogen/
+
+AGENTS.md
+
+# Configurații locale Qt Creator și cache
+/.qtcreator/
+*.user
+*.user.*
+/.cache/
+/.ccache/
+
+# Artefacte de compilare și traduceri generate
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.so.*
+*.dll
+*.dylib
+*.exe
+*.pdb
+*.qm
+
+# Fișiere locale și temporare
+/.aws/
+/.env
+/.env.local
+/.env.*.local
+*.swp
+*~
+.DS_Store
+Thumbs.db

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>ParameterPreview</class>
+ <widget class="QDialog" name="ParameterPreview">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>1180</width><height>740</height></rect></property>
+  <property name="windowTitle"><string>Previzualizare cu date de probă</string></property>
+  <layout class="QVBoxLayout" name="layout">
+   <item><widget class="QSplitter" name="splitter">
+    <property name="orientation"><enum>Qt::Horizontal</enum></property>
+    <widget class="QWidget" name="parameters">
+     <layout class="QVBoxLayout" name="fields">
+      <item><widget class="QLabel" name="count"/></item>
+      <item><widget class="QListWidget" name="names"/></item>
+      <item><widget class="QLabel" name="valueLabel"><property name="text"><string>Valoare de probă</string></property><property name="buddy"><cstring>value</cstring></property></widget></item>
+      <item><widget class="QComboBox" name="parameterType"><property name="accessibleName"><string>Tipul valorii</string></property></widget></item>
+      <item><widget class="QLabel" name="inputWarning"><property name="wordWrap"><bool>true</bool></property></widget></item>
+      <item><widget class="QPlainTextEdit" name="value"><property name="tabChangesFocus"><bool>true</bool></property></widget></item>
+      <item><widget class="QPushButton" name="resetValue"><property name="text"><string>Restabilește marcajul</string></property><property name="autoDefault"><bool>false</bool></property></widget></item>
+     </layout>
+    </widget>
+    <widget class="ReportTableView" name="previewTable"/>
+   </widget></item>
+   <item><widget class="QLabel" name="info"><property name="wordWrap"><bool>true</bool></property><property name="text"><string>Valorile sunt temporare. Parametrii necompletați își păstrează marcajele. Macheta rămâne neschimbată.</string></property></widget></item>
+   <item><widget class="QPushButton" name="closePreview"><property name="text"><string>Închide</string></property><property name="autoDefault"><bool>false</bool></property></widget></item>
+  </layout>
+ </widget>
+ <customwidgets><customwidget><class>ReportTableView</class><extends>QTableView</extends><header>reporttable.h</header></customwidget></customwidgets>
+ <resources/>
+ <connections/>
+</ui>

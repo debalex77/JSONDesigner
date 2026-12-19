@@ -1,0 +1,829 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>JSONDesigner</class>
+ <widget class="QMainWindow" name="JSONDesigner">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>1120</width>
+    <height>780</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>JSONDesigner</string>
+  </property>
+  <property name="toolButtonStyle">
+   <enum>Qt::ToolButtonStyle::ToolButtonIconOnly</enum>
+  </property>
+  <widget class="QWidget" name="centralwidget">
+   <layout class="QVBoxLayout" name="layout">
+    <item>
+     <widget class="QWidget" name="fontControls" native="true">
+      <layout class="QHBoxLayout" name="fontLayout">
+       <property name="leftMargin"><number>0</number></property>
+       <property name="topMargin"><number>0</number></property>
+       <property name="rightMargin"><number>0</number></property>
+       <property name="bottomMargin"><number>0</number></property>
+       <property name="spacing"><number>3</number></property>
+       <item>
+        <widget class="QFontComboBox" name="fontFamily">
+         <property name="toolTip"><string>Familia fontului</string></property>
+         <property name="accessibleName"><string>Familia fontului</string></property>
+         <property name="sizeAdjustPolicy"><enum>QComboBox::AdjustToMinimumContentsLengthWithIcon</enum></property>
+         <property name="minimumContentsLength"><number>14</number></property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QDoubleSpinBox" name="fontSize">
+         <property name="toolTip"><string>Dimensiunea fontului în puncte</string></property>
+         <property name="accessibleName"><string>Dimensiunea fontului în puncte</string></property>
+         <property name="keyboardTracking"><bool>false</bool></property>
+         <property name="specialValueText"><string notr="true">—</string></property>
+         <property name="suffix"><string notr="true"> pt</string></property>
+         <property name="maximum"><double>9999.990000</double></property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QToolButton" name="decreaseFont">
+         <property name="text"><string notr="true">A−</string></property>
+         <property name="toolTip"><string>Micșorează fontul cu 1 pt</string></property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QToolButton" name="increaseFont">
+         <property name="text"><string notr="true">A+</string></property>
+         <property name="toolTip"><string>Mărește fontul cu 1 pt</string></property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </item>
+    <item>
+     <widget class="QWidget" name="zoomControls" native="true">
+      <layout class="QHBoxLayout" name="zoomLayout">
+       <property name="leftMargin">
+        <number>0</number>
+       </property>
+       <property name="topMargin">
+        <number>0</number>
+       </property>
+       <property name="rightMargin">
+        <number>0</number>
+       </property>
+       <property name="bottomMargin">
+        <number>0</number>
+       </property>
+       <item>
+        <widget class="QLabel" name="zoomLabel">
+         <property name="text">
+          <string>Zoom</string>
+         </property>
+         <property name="buddy">
+          <cstring>zoom</cstring>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QToolButton" name="zoomOutButton"/>
+       </item>
+       <item>
+        <widget class="QSpinBox" name="zoom">
+         <property name="keyboardTracking">
+          <bool>false</bool>
+         </property>
+         <property name="suffix">
+          <string> %</string>
+         </property>
+         <property name="minimum">
+          <number>25</number>
+         </property>
+         <property name="maximum">
+          <number>400</number>
+         </property>
+         <property name="singleStep">
+          <number>10</number>
+         </property>
+         <property name="value">
+          <number>100</number>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QToolButton" name="zoomInButton"/>
+       </item>
+       <item>
+        <widget class="QPushButton" name="resetZoom">
+         <property name="text">
+          <string>100 %</string>
+         </property>
+         <property name="shortcut">
+          <string>Ctrl+0</string>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </item>
+    <item>
+     <widget class="QLabel" name="warning">
+      <property name="wordWrap">
+       <bool>true</bool>
+      </property>
+     </widget>
+    </item>
+    <item>
+     <widget class="QWidget" name="workspace" native="true">
+      <property name="sizePolicy">
+       <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+        <horstretch>1</horstretch>
+        <verstretch>1</verstretch>
+       </sizepolicy>
+      </property>
+      <property name="autoFillBackground">
+       <bool>true</bool>
+      </property>
+      <layout class="QVBoxLayout" name="paperLayout">
+       <property name="leftMargin">
+        <number>64</number>
+       </property>
+       <property name="topMargin">
+        <number>46</number>
+       </property>
+       <property name="rightMargin">
+        <number>64</number>
+       </property>
+       <property name="bottomMargin">
+        <number>46</number>
+       </property>
+       <item>
+        <widget class="ReportTableView" name="view"/>
+       </item>
+      </layout>
+     </widget>
+    </item>
+   </layout>
+  </widget>
+  <widget class="QMenuBar" name="menubar">
+   <property name="geometry">
+    <rect>
+     <x>0</x>
+     <y>0</y>
+     <width>1120</width>
+     <height>23</height>
+    </rect>
+   </property>
+   <widget class="QMenu" name="fileMenu">
+    <property name="title">
+     <string>Fișier</string>
+    </property>
+    <addaction name="newReport"/>
+    <addaction name="openFile"/>
+    <addaction name="saveFile"/>
+    <addaction name="saveAs"/>
+    <addaction name="exportPdf"/>
+    <addaction name="exportXlsx"/>
+   <addaction name="printReport"/>
+    <addaction name="pageSettings"/>
+    <addaction name="separator"/>
+    <addaction name="removeReport"/>
+   </widget>
+   <widget class="QMenu" name="editMenu">
+    <property name="title">
+     <string>Editare</string>
+    </property>
+    <widget class="QMenu" name="borderMenu">
+     <property name="title">
+      <string>Borduri</string>
+     </property>
+    </widget>
+    <widget class="QMenu" name="pasteSpecialMenu">
+     <property name="title">
+      <string>Lipire specială</string>
+     </property>
+    </widget>
+    <addaction name="pasteSpecialMenu"/>
+    <addaction name="borderMenu"/>
+   </widget>
+   <widget class="QMenu" name="viewMenu">
+    <property name="title">
+     <string>Vizualizare</string>
+    </property>
+    <addaction name="previewParameters"/>
+    <addaction name="generateReport"/>
+    <addaction name="viewDocument"/>
+    <addaction name="previewPages"/>
+    <addaction name="validateReport"/>
+    <addaction name="separator"/>
+    <addaction name="fitReport"/>
+    <addaction name="separator"/>
+   </widget>
+   <widget class="QMenu" name="settingsMenu">
+    <property name="title">
+     <string>Setări</string>
+    </property>
+    <widget class="QMenu" name="languageMenu">
+     <property name="title">
+      <string>Limbă</string>
+     </property>
+     <addaction name="langRo"/>
+     <addaction name="langRu"/>
+     <addaction name="langEn"/>
+    </widget>
+    <widget class="QMenu" name="themeMenu">
+     <property name="title">
+      <string>Temă</string>
+     </property>
+     <addaction name="systemTheme"/>
+     <addaction name="lightTheme"/>
+     <addaction name="darkTheme"/>
+    </widget>
+    <addaction name="languageMenu"/>
+    <addaction name="themeMenu"/>
+   </widget>
+   <addaction name="fileMenu"/>
+   <addaction name="editMenu"/>
+   <addaction name="viewMenu"/>
+   <addaction name="settingsMenu"/>
+  </widget>
+  <widget class="QToolBar" name="fileBar">
+   <property name="windowTitle">
+    <string>Machetă</string>
+   </property>
+   <property name="toolButtonStyle">
+    <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+   </property>
+   <attribute name="toolBarArea">
+    <enum>TopToolBarArea</enum>
+   </attribute>
+   <attribute name="toolBarBreak">
+    <bool>false</bool>
+   </attribute>
+   <addaction name="newReport"/>
+   <addaction name="openFile"/>
+   <addaction name="saveFile"/>
+   <addaction name="saveAs"/>
+   <addaction name="pageSettings"/>
+   <addaction name="separator"/>
+   <addaction name="removeReport"/>
+   <addaction name="separator"/>
+   <addaction name="previewParameters"/>
+   <addaction name="generateReport"/>
+   <addaction name="viewDocument"/>
+   <addaction name="previewPages"/>
+   <addaction name="exportPdf"/>
+   <addaction name="printReport"/>
+  </widget>
+  <widget class="QDockWidget" name="areaDock">
+   <property name="windowTitle">
+    <string>Regiuni</string>
+   </property>
+   <attribute name="dockWidgetArea">
+    <number>2</number>
+   </attribute>
+   <widget class="QWidget" name="areaTools">
+    <layout class="QVBoxLayout" name="areaLayout">
+     <item>
+      <widget class="QComboBox" name="areaAxis">
+       <item><property name="text"><string>Regiuni pe rânduri</string></property></item>
+       <item><property name="text"><string>Regiuni pe coloane</string></property></item>
+      </widget>
+     </item>
+     <item>
+      <layout class="QHBoxLayout" name="areaRow0">
+       <item>
+        <widget class="QComboBox" name="areas">
+         <property name="toolTip">
+          <string>Salt la o regiune</string>
+         </property>
+         <property name="sizeAdjustPolicy">
+          <enum>QComboBox::SizeAdjustPolicy::AdjustToMinimumContentsLengthWithIcon</enum>
+         </property>
+         <property name="minimumContentsLength">
+          <number>13</number>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="newArea">
+         <property name="sizePolicy">
+          <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+           <horstretch>0</horstretch>
+           <verstretch>0</verstretch>
+          </sizepolicy>
+         </property>
+         <property name="toolTip">
+          <string>Regiune nouă…</string>
+         </property>
+         <property name="accessibleName">
+          <string>Regiune nouă…</string>
+         </property>
+         <property name="iconSize">
+          <size>
+           <width>20</width>
+           <height>20</height>
+          </size>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="editArea">
+         <property name="enabled">
+          <bool>false</bool>
+         </property>
+         <property name="sizePolicy">
+          <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+           <horstretch>0</horstretch>
+           <verstretch>0</verstretch>
+          </sizepolicy>
+         </property>
+         <property name="toolTip">
+          <string>Modifică regiunea…</string>
+         </property>
+         <property name="accessibleName">
+          <string>Modifică regiunea…</string>
+         </property>
+         <property name="iconSize">
+          <size>
+           <width>20</width>
+           <height>20</height>
+          </size>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="removeArea">
+         <property name="enabled">
+          <bool>false</bool>
+         </property>
+         <property name="sizePolicy">
+          <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+           <horstretch>0</horstretch>
+           <verstretch>0</verstretch>
+          </sizepolicy>
+         </property>
+         <property name="toolTip">
+          <string>Elimină doar definiția regiunii</string>
+         </property>
+         <property name="accessibleName">
+          <string>Elimină doar definiția regiunii</string>
+         </property>
+         <property name="iconSize">
+          <size>
+           <width>20</width>
+           <height>20</height>
+          </size>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </item>
+    </layout>
+   </widget>
+  </widget>
+  <widget class="QDockWidget" name="imageDock">
+   <property name="windowTitle">
+    <string>Imagini</string>
+   </property>
+   <attribute name="dockWidgetArea">
+    <number>2</number>
+   </attribute>
+   <widget class="QWidget" name="imageTools">
+    <layout class="QVBoxLayout" name="imageLayout">
+     <item>
+      <widget class="QComboBox" name="images">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+         <horstretch>1</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
+       <property name="sizeAdjustPolicy">
+        <enum>QComboBox::SizeAdjustPolicy::AdjustToMinimumContentsLengthWithIcon</enum>
+       </property>
+       <property name="minimumContentsLength">
+        <number>13</number>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <layout class="QHBoxLayout" name="imageRow1">
+       <item>
+        <widget class="QCheckBox" name="showImages">
+         <property name="text">
+          <string>Imagini</string>
+         </property>
+         <property name="checked">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="newImage">
+         <property name="sizePolicy">
+          <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+           <horstretch>0</horstretch>
+           <verstretch>0</verstretch>
+          </sizepolicy>
+         </property>
+         <property name="toolTip">
+          <string>Adaugă…</string>
+         </property>
+         <property name="accessibleName">
+          <string>Adaugă…</string>
+         </property>
+         <property name="iconSize">
+          <size>
+           <width>20</width>
+           <height>20</height>
+          </size>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="editImage">
+         <property name="sizePolicy">
+          <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+           <horstretch>0</horstretch>
+           <verstretch>0</verstretch>
+          </sizepolicy>
+         </property>
+         <property name="toolTip">
+          <string>Modifică…</string>
+         </property>
+         <property name="accessibleName">
+          <string>Modifică…</string>
+         </property>
+         <property name="iconSize">
+          <size>
+           <width>20</width>
+           <height>20</height>
+          </size>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="previewImage">
+         <property name="sizePolicy">
+          <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+           <horstretch>0</horstretch>
+           <verstretch>0</verstretch>
+          </sizepolicy>
+         </property>
+         <property name="toolTip">
+          <string>Previzualizare locală…</string>
+         </property>
+         <property name="accessibleName">
+          <string>Previzualizare locală…</string>
+         </property>
+         <property name="iconSize">
+          <size>
+           <width>20</width>
+           <height>20</height>
+          </size>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="removeImage">
+         <property name="sizePolicy">
+          <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+           <horstretch>0</horstretch>
+           <verstretch>0</verstretch>
+          </sizepolicy>
+         </property>
+         <property name="toolTip">
+          <string>Elimină</string>
+         </property>
+         <property name="accessibleName">
+          <string>Elimină</string>
+         </property>
+         <property name="iconSize">
+          <size>
+           <width>20</width>
+           <height>20</height>
+          </size>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </item>
+    </layout>
+   </widget>
+  </widget>
+  <widget class="QDockWidget" name="properties">
+   <property name="windowTitle">
+    <string>Proprietățile celulei</string>
+   </property>
+   <attribute name="dockWidgetArea">
+    <number>2</number>
+   </attribute>
+   <widget class="QWidget" name="cellProperties">
+    <layout class="QVBoxLayout" name="propertyLayout">
+     <item>
+      <widget class="QLabel" name="position">
+       <property name="wordWrap">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="contentType"/>
+     </item>
+     <item>
+      <widget class="QLabel" name="textLabel">
+       <property name="text">
+        <string>Text original</string>
+       </property>
+       <property name="buddy">
+        <cstring>cellText</cstring>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPlainTextEdit" name="cellText">
+       <property name="tabChangesFocus">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QCheckBox" name="isTemplate">
+       <property name="text">
+        <string>Șablon cu [parametri]</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="parameterLabel">
+       <property name="text">
+        <string>Parametru</string>
+       </property>
+       <property name="buddy">
+        <cstring>parameter</cstring>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLineEdit" name="parameter">
+       <property name="clearButtonEnabled">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="fontLabel">
+       <property name="text">
+        <string>Font din document</string>
+       </property>
+       <property name="buddy">
+        <cstring>fonts</cstring>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QComboBox" name="fonts">
+       <property name="toolTip">
+        <string>Fonturi din document. Dimensiunile sunt valorile originale.</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <layout class="QHBoxLayout" name="colorLayout">
+       <item>
+        <widget class="QToolButton" name="textColor">
+         <property name="sizePolicy">
+          <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+           <horstretch>0</horstretch>
+           <verstretch>0</verstretch>
+          </sizepolicy>
+         </property>
+         <property name="toolTip">
+          <string>Culoarea textului</string>
+         </property>
+         <property name="accessibleName">
+          <string>Culoarea textului</string>
+         </property>
+         <property name="text">
+          <string>Text</string>
+         </property>
+         <property name="popupMode">
+          <enum>QToolButton::ToolButtonPopupMode::MenuButtonPopup</enum>
+         </property>
+         <property name="toolButtonStyle">
+          <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QToolButton" name="backgroundColor">
+         <property name="sizePolicy">
+          <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+           <horstretch>0</horstretch>
+           <verstretch>0</verstretch>
+          </sizepolicy>
+         </property>
+         <property name="toolTip">
+          <string>Culoarea fundalului</string>
+         </property>
+         <property name="accessibleName">
+          <string>Culoarea fundalului</string>
+         </property>
+         <property name="text">
+          <string>Fundal</string>
+         </property>
+         <property name="popupMode">
+          <enum>QToolButton::ToolButtonPopupMode::MenuButtonPopup</enum>
+         </property>
+         <property name="toolButtonStyle">
+          <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </item>
+     <item>
+      <widget class="QCheckBox" name="wrapText">
+       <property name="text">
+        <string>Text pe mai multe rânduri</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="borderInfo">
+       <property name="wordWrap">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </widget>
+  </widget>
+  <widget class="QStatusBar" name="statusbar"/>
+  <action name="clearContents">
+   <property name="enabled"><bool>false</bool></property>
+   <property name="text"><string>Șterge conținutul</string></property>
+   <property name="toolTip"><string>Șterge textul, parametrii și șabloanele, păstrând formatarea</string></property>
+  </action>
+  <action name="clearAll">
+   <property name="enabled"><bool>false</bool></property>
+   <property name="text"><string>Șterge totul</string></property>
+   <property name="toolTip"><string>Șterge conținutul și formatarea celulelor selectate, păstrând îmbinările</string></property>
+  </action>
+  <action name="clearFormatting">
+   <property name="enabled">
+    <bool>false</bool>
+   </property>
+   <property name="text">
+    <string>Șterge formatarea</string>
+   </property>
+   <property name="toolTip">
+    <string>Restabilește stilul celulelor selectate și păstrează conținutul</string>
+   </property>
+  </action>
+  <action name="formatCells">
+   <property name="enabled"><bool>false</bool></property>
+   <property name="text"><string>Formatare celule…</string></property>
+  </action>
+  <action name="formatPainter">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="enabled">
+    <bool>false</bool>
+   </property>
+   <property name="text">
+    <string>Pensulă de formatare</string>
+   </property>
+   <property name="toolTip">
+    <string>Pensulă de formatare · Dublu clic pentru aplicări repetate · Esc pentru oprire</string>
+   </property>
+  </action>
+  <action name="fitReport">
+   <property name="enabled">
+    <bool>false</bool>
+   </property>
+   <property name="text">
+    <string>Ajustează întregul raport după conținut</string>
+   </property>
+  </action>
+  <action name="printReport">
+   <property name="text"><string>Tipărește…</string></property>
+  </action>
+  <action name="exportPdf">
+   <property name="text"><string>Exportă PDF…</string></property>
+  </action>
+  <action name="exportXlsx">
+   <property name="text"><string>Exportă Excel…</string></property>
+  </action>
+  <action name="previewPages">
+   <property name="text"><string>Previzualizare pe pagini…</string></property>
+   <property name="shortcut"><string notr="true">F8</string></property>
+  </action>
+  <action name="validateReport">
+   <property name="text"><string>Verifică macheta…</string></property>
+  </action>
+  <action name="viewDocument">
+   <property name="text"><string>Vizualizare document…</string></property>
+   <property name="shortcut"><string notr="true">F7</string></property>
+  </action>
+  <action name="generateReport">
+   <property name="text">
+    <string>Generează…</string>
+   </property>
+   <property name="shortcut">
+    <string>F6</string>
+   </property>
+  </action>
+  <action name="previewParameters">
+   <property name="text">
+    <string>Previzualizare date…</string>
+   </property>
+   <property name="shortcut">
+    <string>F5</string>
+   </property>
+  </action>
+  <action name="langRo">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string notr="true">RO · Română</string>
+   </property>
+  </action>
+  <action name="langRu">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string notr="true">RU · Русский</string>
+   </property>
+  </action>
+  <action name="langEn">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string notr="true">EN · English</string>
+   </property>
+  </action>
+  <action name="systemTheme">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Sistem</string>
+   </property>
+  </action>
+  <action name="lightTheme">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Luminoasă</string>
+   </property>
+  </action>
+  <action name="darkTheme">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Întunecată</string>
+   </property>
+  </action>
+  <action name="pageSettings">
+   <property name="text"><string>Configurarea paginii…</string></property>
+  </action>
+  <action name="newReport">
+   <property name="text"><string>Raport nou…</string></property>
+  </action>
+  <action name="removeReport">
+   <property name="text"><string>Elimină raportul…</string></property>
+   <property name="toolTip"><string>Elimină raportul și șterge fișierul după confirmare</string></property>
+  </action>
+  <action name="openFile">
+   <property name="text">
+    <string>Deschide…</string>
+   </property>
+  </action>
+  <action name="saveFile">
+   <property name="text">
+    <string>Salvează</string>
+   </property>
+  </action>
+  <action name="saveAs">
+   <property name="text">
+    <string>Salvează ca…</string>
+   </property>
+  </action>
+ </widget>
+ <customwidgets>
+  <customwidget>
+   <class>ReportTableView</class>
+   <extends>QTableView</extends>
+   <header>reporttable.h</header>
+  </customwidget>
+ </customwidgets>
+ <resources/>
+ <connections/>
+</ui>
