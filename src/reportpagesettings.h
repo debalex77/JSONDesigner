@@ -27,6 +27,8 @@ struct ReportPageSettings {
     bool centerHorizontally = false;
     bool centerVertically = false;
 
+    bool operator==(const ReportPageSettings &) const = default;
+
     [[nodiscard]] static QSizeF standardSize(const QString &paper, bool landscape);
     [[nodiscard]] static QPageLayout fullPageLayout(QSizeF orientedSize);
     [[nodiscard]] static ReportPageSettings fromJson(const QJsonObject &page);

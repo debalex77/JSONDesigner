@@ -5,9 +5,9 @@
 #include <limits>
 #include <utility>
 
-ReportBook::ReportBook(const QList<Sheet> &sheets)
+ReportBook::ReportBook(const QList<Sheet> &sheets, const QDateTime &timestamp)
+    : m_sourceSheets(sheets)
 {
-    const auto timestamp = QDateTime::currentDateTime();
     m_sheets.reserve(sheets.size());
     for (const auto &sheet : sheets) {
         const auto &document = sheet.document;
@@ -52,6 +52,17 @@ const ReportBook::PlannedSheet *ReportBook::sheetAt(int index) const
                                            return page < sheet.first;
                                        });
     return &*std::prev(next);
+}
+
+int ReportBook::sheetIndexForPage(int index) const
+{
+    const auto *sheet = sheetAt(index);
+    return sheet ? int(sheet - m_sheets.constData()) : -1;
+}
+
+int ReportBook::firstPageOfSheet(int index) const
+{
+    return index >= 0 && index < m_sheets.size() ? m_sheets.at(index).first : -1;
 }
 
 QSizeF ReportBook::paperSize(int index) const

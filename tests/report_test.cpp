@@ -110,7 +110,14 @@ class ReportTest : public QObject {
         QCOMPARE(pdf.readAll(), data);
     }
 
+    void xlsxExport_data() {
+        QTest::addColumn<bool>("multipleSheets");
+        QTest::newRow("document") << false;
+        QTest::newRow("workbook") << true;
+    }
+
     void xlsxExport() {
+        QFETCH(bool, multipleSheets);
         auto doc = ReportDocument::create(3, 28, 7, 25);
         doc.setField(0, 0, "text", QStringLiteral(" =1+1 • Șablon & <text> _x000A_ "));
         doc.setField(0, 0, "backgroundColor", "#BBDDEE");
@@ -135,7 +142,12 @@ class ReportTest : public QObject {
         QTemporaryDir dir;
         QVERIFY(dir.isValid());
         const auto path = dir.filePath("raport.xlsx");
-        const auto error = ReportXlsx::save(path, doc, parameters, QFont("Arial", 10), {{"Logo", logo}});
+        const ReportBook::Sheet first{doc, {}, {{"Logo", logo}}, parameters};
+        auto second = first;
+        second.parameters.insert("Amount", 99);
+        const auto error = multipleSheets ? ReportXlsx::saveWorkbook(path, {first, second})
+                                          : ReportXlsx::save(path, doc, parameters, first.fallback,
+                                                             first.images);
         QVERIFY2(error.isEmpty(), qPrintable(error));
         QFile file(path);
         QVERIFY(file.open(QIODevice::ReadOnly));
@@ -169,7 +181,15 @@ class ReportTest : public QObject {
                 xml.readNext();
             QVERIFY2(!xml.hasError(), qPrintable(xml.errorString()));
         }
-        QCOMPARE(parts.size(), 10);
+        QCOMPARE(parts.size(), multipleSheets ? 15 : 10);
+        if (multipleSheets) {
+            QVERIFY(parts.value("xl/workbook.xml").contains("name=\"Raport 2\" sheetId=\"2\" r:id=\"rId2\""));
+            QVERIFY(parts.value("xl/_rels/workbook.xml.rels").contains("Target=\"worksheets/sheet2.xml\""));
+            QVERIFY(parts.value("xl/worksheets/sheet2.xml").contains(">Val: 99</t>"));
+            QVERIFY(parts.value("xl/worksheets/_rels/sheet2.xml.rels").contains("../drawings/drawing2.xml"));
+            QVERIFY(parts.value("xl/drawings/_rels/drawing2.xml.rels").contains("../media/image2_1.png"));
+            QVERIFY(parts.contains("xl/media/image2_1.png"));
+        }
         const auto sheet = parts.value("xl/worksheets/sheet1.xml");
         QVERIFY(sheet.contains("showGridLines=\"1\""));
         QVERIFY(sheet.contains("ref=\"A1:B1\""));
@@ -199,7 +219,12 @@ class ReportTest : public QObject {
         QCOMPARE(doc.json(), original);
 
         doc.setField(2, 0, "text", QString(32768, u'x'));
-        QVERIFY(ReportXlsx::save(path, doc).contains("A3"));
+        second.document = doc;
+        const auto invalid = multipleSheets ? ReportXlsx::saveWorkbook(path, {first, second})
+                                            : ReportXlsx::save(path, doc);
+        QVERIFY(invalid.contains("A3"));
+        if (multipleSheets)
+            QVERIFY(invalid.contains("2:"));
         QVERIFY(file.open(QIODevice::ReadOnly));
         QCOMPARE(file.readAll(), archive);
     }
@@ -386,7 +411,8 @@ class ReportTest : public QObject {
 
         QWidget host;
         bool visited = false;
-        QTimer::singleShot(0, &host, [&visited, first, second] {
+        const auto xlsxPath = dir.filePath("copie.xlsx");
+        QTimer::singleShot(0, &host, [&visited, first, second, xlsxPath] {
             auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
             QVERIFY(dialog);
             QTimer::singleShot(3000, dialog, &QDialog::reject);
@@ -397,13 +423,60 @@ class ReportTest : public QObject {
             QCOMPARE(canvas->documentSize(), first.size);
             number->setValue(3);
             QCOMPARE(canvas->documentSize(), second.size);
+            auto *footerHeight = dialog->findChild<QDoubleSpinBox *>("footerHeight");
+            QVERIFY(footerHeight && footerHeight->isVisible());
+            auto *exportExcel = dialog->findChild<QPushButton *>("exportXlsx");
+            QVERIFY(exportExcel && exportExcel->isVisible() && exportExcel->isEnabled());
+            auto *layout = dialog->findChild<QPushButton *>("editPageLayout");
+            QVERIFY(layout && layout->isVisible() && layout->isEnabled());
+            auto *editCopy = dialog->findChild<QPushButton *>("editPrintCopy");
+            QVERIFY(editCopy && editCopy->isVisible() && editCopy->isEnabled());
+            QTimer::singleShot(0, dialog, [] {
+                auto *editor = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+                QVERIFY(editor);
+                QTimer::singleShot(1500, editor, &QDialog::reject);
+                auto *grid = editor->findChild<ReportTableView *>("printCopyTable");
+                QVERIFY(grid);
+                const auto index = grid->table.index(0, 0);
+                QCOMPARE(index.data().toString(), QStringLiteral("Peisaj"));
+                grid->setCurrentIndex(index);
+                QTest::keyClick(grid, Qt::Key_F2);
+                auto *text = grid->findChild<QPlainTextEdit *>();
+                QVERIFY(text && text->isVisible());
+                text->setPlainText(QStringLiteral("Corectat"));
+                editor->findChild<QPushButton *>("apply")->click();
+            });
+            editCopy->click();
+            QCOMPARE(number->value(), 3);
+            footerHeight->setValue(18);
+            QCOMPARE(number->value(), 3);
             number->setValue(1);
             QCOMPARE(canvas->documentSize(), first.size);
+            QCOMPARE(footerHeight->value(), first.footer.height);
+            QTimer::singleShot(0, dialog, [xlsxPath] {
+                auto *chooser = qobject_cast<QFileDialog *>(QApplication::activeModalWidget());
+                QVERIFY(chooser);
+                QTimer::singleShot(1500, chooser, &QDialog::reject);
+                chooser->selectFile(xlsxPath);
+                static_cast<QDialog *>(chooser)->accept();
+            });
+            exportExcel->click();
             visited = true;
             dialog->accept();
         });
-        ReportPreviewWidget::showPages(&host, book);
+        const auto changed = ReportPreviewWidget::showPages(&host, book);
         QVERIFY(visited);
+        QCOMPARE(changed.size(), 1);
+        auto expectedSettings = second;
+        expectedSettings.footer.height = 18;
+        QVERIFY(changed.value(1) == expectedSettings);
+        QCOMPARE(book.sourceSheets().at(1).document.json(), landscapeBefore);
+        QFile xlsx(xlsxPath);
+        QVERIFY(xlsx.open(QIODevice::ReadOnly));
+        const auto archive = xlsx.readAll();
+        QVERIFY(archive.contains(">Portret</t>"));
+        QVERIFY(archive.contains(">Corectat</t>"));
+        QVERIFY(!archive.contains(">Peisaj</t>"));
         QCOMPARE(portrait.json(), portraitBefore);
         QCOMPARE(landscape.json(), landscapeBefore);
 
@@ -470,7 +543,8 @@ class ReportTest : public QObject {
         QVERIFY(action && !action->icon().isNull());
         QCOMPARE(action->shortcut(), QKeySequence(Qt::Key_F8));
         int visits = 0;
-        const auto verify = [&visits] {
+        const auto reportTitle = QStringLiteral("Factură fiscală");
+        const auto verify = [&visits, reportTitle] {
             auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
             QVERIFY(dialog);
             QTimer::singleShot(3000, dialog, &QDialog::reject);
@@ -504,12 +578,14 @@ class ReportTest : public QObject {
 #ifdef Q_OS_LINUX
             bool opened = false;
             QObject scope;
-            QTimer::singleShot(100, &scope, [&opened, number] {
+            QTimer::singleShot(100, &scope, [&opened, number, &visits, reportTitle] {
                 auto *chooser = qobject_cast<QPrintDialog *>(QApplication::activeModalWidget());
                 QVERIFY(chooser);
                 chooser->reject();
                 QCOMPARE(chooser->maxPage(), number->maximum());
                 QVERIFY(chooser->testOption(QAbstractPrintDialog::PrintCurrentPage));
+                if (visits == 2)
+                    QCOMPARE(chooser->printer()->docName(), reportTitle);
                 opened = true;
             });
             printButton->click();
@@ -532,7 +608,13 @@ class ReportTest : public QObject {
             exportButton->click();
             QFile pdfFile(path);
             QVERIFY(pdfFile.open(QIODevice::ReadOnly));
-            QCOMPARE(pdfFile.readAll().count("/Type /Page\n"), number->maximum());
+            const auto data = pdfFile.readAll();
+            QCOMPARE(data.count("/Type /Page\n"), number->maximum());
+            if (visits == 2) {
+                QStringEncoder encode(QStringConverter::Utf16BE, QStringConverter::Flag::WriteBom);
+                QVERIFY(data.contains("/Title (" + encode(reportTitle) + ')'));
+                height->setValue(15);
+            }
             ++visits;
             dialog->accept();
         };
@@ -560,8 +642,11 @@ class ReportTest : public QObject {
         const auto standaloneOriginal = document.json();
         QWidget host;
         QTimer::singleShot(0, &host, verify);
-        ReportPreviewWidget::showPages(&host, document, settings);
+        const auto changed = ReportPreviewWidget::showPages(
+            &host, document, settings, {}, {}, QFont(), {}, reportTitle);
         QCOMPARE(visits, 3);
+        QVERIFY(changed);
+        QCOMPARE(changed->header.height, 15.0);
         QCOMPARE(document.json(), standaloneOriginal);
 
         QCOMPARE(view->table.doc.json(), original);
@@ -666,6 +751,8 @@ class ReportTest : public QObject {
         }
 
         const ReportPreviewPermissions denied{false, false, false};
+        ReportPageSettings savedSettings;
+        savedSettings.centerVertically = true;
         bool visitedPages = false;
         QTimer::singleShot(0, &host, [verify, denied, &visitedPages] {
             auto *preview = qobject_cast<QDialog *>(QApplication::activeModalWidget());
@@ -676,6 +763,8 @@ class ReportTest : public QObject {
                 auto *layout = qobject_cast<QDialog *>(QApplication::activeModalWidget());
                 QVERIFY(layout && layout != preview);
                 QTimer::singleShot(1500, layout, &QDialog::reject);
+                QVERIFY(layout->findChild<QCheckBox *>("centerVertically")->isChecked());
+                layout->findChild<QCheckBox *>("centerHorizontally")->setChecked(true);
                 QTimer::singleShot(0, preview, [preview, verify, denied, &visitedPages] {
                     auto *pages = qobject_cast<QDialog *>(QApplication::activeModalWidget());
                     QVERIFY(pages && pages != preview);
@@ -690,8 +779,12 @@ class ReportTest : public QObject {
             preview->findChild<QPushButton *>("editPageLayout")->click();
             preview->accept();
         });
-        ReportPreviewWidget::showDocument(&host, document, {}, {}, QFont(), denied);
+        const auto changes = ReportPreviewWidget::showDocument(
+            &host, document, {}, {}, QFont(), denied, {}, savedSettings);
         QVERIFY(visitedPages);
+        QVERIFY(changes);
+        QVERIFY(changes->centerHorizontally);
+        QVERIFY(changes->centerVertically);
     }
 
     void paginationRows() {

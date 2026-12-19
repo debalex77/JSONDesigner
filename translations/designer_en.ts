@@ -2072,6 +2072,14 @@ Span %3 × %4</translation>
 <context>
     <name>ReportXlsx</name>
     <message>
+        <source>Registrul Excel nu conține foi.</source>
+        <translation>The Excel workbook contains no worksheets.</translation>
+    </message>
+    <message>
+        <source>Foaia %1: %2</source>
+        <translation>Sheet %1: %2</translation>
+    </message>
+    <message>
         <source>Textul din celula %1 depășește limita Excel de 32.767 de caractere.</source>
         <translation>The text in cell %1 exceeds Excel’s limit of 32,767 characters.</translation>
     </message>

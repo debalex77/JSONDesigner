@@ -518,8 +518,11 @@ void writePicture(QXmlStreamWriter &xml, QPoint cell, const QRectF &target,
 }
 
 bool addDrawing(XlsxPackage &package, const ReportDocument &document,
-                const QList<ReportImage> &placements, const ReportRenderer::Images &images)
+                const QList<ReportImage> &placements, const ReportRenderer::Images &images,
+                const QByteArray &sheetNumber)
 {
+    const auto sheetName = "sheet" + sheetNumber + ".xml";
+    const auto drawingName = "drawing" + sheetNumber + ".xml";
     QByteArray drawing;
     QXmlStreamWriter xml(&drawing);
     xml.writeStartDocument();
@@ -555,7 +558,8 @@ bool addDrawing(XlsxPackage &package, const ReportDocument &document,
             if (!png.open(QIODevice::WriteOnly) || !image.save(&png, "PNG"))
                 return false;
             const auto number = QByteArray::number(links.size() + 1);
-            const auto name = "image" + number + ".png";
+            const auto name = sheetNumber == "1" ? "image" + number + ".png"
+                                                 : "image" + sheetNumber + '_' + number + ".png";
             if (!package.add("xl/media/" + name, png.data()))
                 return false;
             links.append({"image", "../media/" + name});
@@ -577,10 +581,10 @@ bool addDrawing(XlsxPackage &package, const ReportDocument &document,
     }
     xml.writeEndDocument();
     return !xml.hasError() &&
-           package.add("xl/worksheets/_rels/sheet1.xml.rels",
-                       relationships({{"drawing", "../drawings/drawing1.xml"}})) &&
-           package.add("xl/drawings/drawing1.xml", drawing) &&
-           package.add("xl/drawings/_rels/drawing1.xml.rels", relationships(links));
+           package.add("xl/worksheets/_rels/" + sheetName + ".rels",
+                       relationships({{"drawing", "../drawings/" + drawingName}})) &&
+           package.add("xl/drawings/" + drawingName, drawing) &&
+           package.add("xl/drawings/_rels/" + drawingName + ".rels", relationships(links));
 }
 }
 
@@ -588,29 +592,22 @@ QString ReportXlsx::save(const QString &path, const ReportDocument &document,
                          const ReportEngine::Parameters &parameters, const QFont &fallback,
                          const ReportRenderer::Images &images)
 {
-    ReportDocument checked;
-    checked.root = document.root;
-    checked.cells = document.cells;
-    const auto problems = ReportStructure::check(checked);
-    if (!problems.isEmpty())
-        return problems.constFirst().message();
+    return saveWorkbook(path, {{document, {}, images, parameters, fallback}});
+}
 
-    auto placements = checked.images();
-    placements.removeIf([&images](const ReportImage &placement) {
-        const auto image = images.constFind(placement.name);
-        return image == images.cend() || image->isNull();
-    });
-    const bool hasDrawing = !placements.isEmpty();
-    Styles styles;
-    QByteArray sheet;
-    if (auto error = writeSheet(sheet, styles, checked, parameters, fallback, hasDrawing); !error.isEmpty())
-        return error;
-    if (!styles.withinLimits())
-        return QCoreApplication::translate("ReportXlsx", "Macheta depășește limita de formatare Excel.");
+QString ReportXlsx::saveWorkbook(const QString &path, const QList<ReportBook::Sheet> &sheets)
+{
+    if (sheets.isEmpty())
+        return QCoreApplication::translate("ReportXlsx", "Registrul Excel nu conține foi.");
 
     QSaveFile file(path);
     if (!file.open(QIODevice::WriteOnly))
         return file.errorString();
+    XlsxPackage package(file);
+    const auto packageError = [&file] {
+        return file.error() != QFileDevice::NoError ? file.errorString()
+            : QCoreApplication::translate("ReportXlsx", "Nu s-a putut finaliza arhiva Excel.");
+    };
 
     QByteArray contentTypes = R"(<?xml version="1.0" encoding="UTF-8"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
@@ -618,34 +615,69 @@ QString ReportXlsx::save(const QString &path, const ReportDocument &document,
 <Default Extension="xml" ContentType="application/xml"/>
 <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
 <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
-<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
 )";
-    if (hasDrawing) {
-        contentTypes += R"(<Default Extension="png" ContentType="image/png"/>
-<Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>
-)";
-    }
-    contentTypes += "</Types>";
-    const QByteArray workbook = R"(<?xml version="1.0" encoding="UTF-8"?>
+    QByteArray workbook = R"(<?xml version="1.0" encoding="UTF-8"?>
 <workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"
  xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
 <bookViews><workbookView/></bookViews>
-<sheets><sheet name="Raport" sheetId="1" r:id="rId1"/></sheets>
-</workbook>)";
+<sheets>)";
+    QList<QPair<QByteArray, QByteArray>> workbookLinks;
+    Styles styles;
+    bool anyDrawing = false;
+    qsizetype sheetIndex = 0;
+    for (const auto &sheet : sheets) {
+        ++sheetIndex;
+        const auto number = QByteArray::number(sheetIndex);
+        const auto sheetPart = "worksheets/sheet" + number + ".xml";
+        const auto sheetError = [sheetIndex, &sheets](const QString &error) {
+            return sheets.size() == 1 ? error
+                : QCoreApplication::translate("ReportXlsx", "Foaia %1: %2").arg(sheetIndex).arg(error);
+        };
+        ReportDocument checked;
+        checked.root = sheet.document.root;
+        checked.cells = sheet.document.cells;
+        const auto problems = ReportStructure::check(checked);
+        if (!problems.isEmpty())
+            return sheetError(problems.constFirst().message());
 
-    XlsxPackage package(file);
+        auto placements = checked.images();
+        placements.removeIf([&images = sheet.images](const ReportImage &placement) {
+            const auto image = images.constFind(placement.name);
+            return image == images.cend() || image->isNull();
+        });
+        const bool hasDrawing = !placements.isEmpty();
+        QByteArray data;
+        const auto error = writeSheet(data, styles, checked, sheet.parameters, sheet.fallback, hasDrawing);
+        if (!error.isEmpty())
+            return sheetError(error);
+        if (!styles.withinLimits())
+            return QCoreApplication::translate("ReportXlsx", "Macheta depășește limita de formatare Excel.");
+        if (!package.add("xl/" + sheetPart, data) ||
+            (hasDrawing && !addDrawing(package, checked, placements, sheet.images, number)))
+            return packageError();
+
+        workbookLinks.append({"worksheet", sheetPart});
+        const auto name = sheets.size() == 1 ? QByteArray("Raport") : "Raport " + number;
+        workbook += "<sheet name=\"" + name + "\" sheetId=\"" + number + "\" r:id=\"rId" + number + "\"/>";
+        contentTypes += "<Override PartName=\"/xl/" + sheetPart +
+                        "\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/>\n";
+        if (hasDrawing) {
+            anyDrawing = true;
+            contentTypes += "<Override PartName=\"/xl/drawings/drawing" + number +
+                            ".xml\" ContentType=\"application/vnd.openxmlformats-officedocument.drawing+xml\"/>\n";
+        }
+    }
+    if (anyDrawing)
+        contentTypes += R"(<Default Extension="png" ContentType="image/png"/>)";
+    contentTypes += "</Types>";
+    workbook += "</sheets></workbook>";
+    workbookLinks.emplaceBack("styles", "styles.xml");
     if (!package.add("[Content_Types].xml", contentTypes) ||
         !package.add("_rels/.rels", relationships({{"officeDocument", "xl/workbook.xml"}})) ||
         !package.add("xl/workbook.xml", workbook) ||
-        !package.add("xl/_rels/workbook.xml.rels",
-                     relationships({{"worksheet", "worksheets/sheet1.xml"}, {"styles", "styles.xml"}})) ||
-        !package.add("xl/styles.xml", styles.xml()) || !package.add("xl/worksheets/sheet1.xml", sheet) ||
-        (hasDrawing && !addDrawing(package, checked, placements, images)) ||
-        !package.finish()) {
-        if (file.error() != QFileDevice::NoError)
-            return file.errorString();
-        return QCoreApplication::translate("ReportXlsx", "Nu s-a putut finaliza arhiva Excel.");
-    }
+        !package.add("xl/_rels/workbook.xml.rels", relationships(workbookLinks)) ||
+        !package.add("xl/styles.xml", styles.xml()) || !package.finish())
+        return packageError();
 
     if (!file.commit())
         return file.errorString();

@@ -1,8 +1,8 @@
 #pragma once
 #include "reportbook.h"
 #include <QAbstractScrollArea>
+#include <QMap>
 #include <optional>
-#include <variant>
 
 class ReportTableView;
 
@@ -24,32 +24,35 @@ public:
     [[nodiscard]] int pageIndex() const { return m_pageIndex; }
     void setPageIndex(int index);
 
-    static void showDocument(QWidget *parent, const ReportTableView &view,
-                             const ReportEngine::Parameters &values = {},
-                             ReportPreviewPermissions permissions = {});
-    static void showDocument(QWidget *parent, const ReportDocument &document,
-                             const ReportRenderer::Images &images = {},
-                             const ReportEngine::Parameters &values = {},
-                             const QFont &fallback = QFont(QStringLiteral("Arial"), 10),
-                             ReportPreviewPermissions permissions = {});
+    // Întorc setările finale numai dacă diferă de cele de la deschidere.
+    static std::optional<ReportPageSettings> showDocument(
+        QWidget *parent, const ReportTableView &view, const ReportEngine::Parameters &values = {},
+        ReportPreviewPermissions permissions = {}, const QString &title = {});
+    static std::optional<ReportPageSettings> showDocument(
+        QWidget *parent, const ReportDocument &document, const ReportRenderer::Images &images = {},
+        const ReportEngine::Parameters &values = {},
+        const QFont &fallback = QFont(QStringLiteral("Arial"), 10),
+        ReportPreviewPermissions permissions = {}, const QString &title = {},
+        const std::optional<ReportPageSettings> &settings = std::nullopt);
     static void printDocument(QWidget *parent, const ReportTableView &view,
                               const ReportEngine::Parameters &values = {});
     static void exportPdf(QWidget *parent, const ReportTableView &view,
                           const ReportEngine::Parameters &values = {});
     static void exportXlsx(QWidget *parent, const ReportTableView &view,
                            const ReportEngine::Parameters &values = {});
-    static void showPages(QWidget *parent, const ReportTableView &view,
-                          const ReportEngine::Parameters &values = {},
-                          ReportPreviewPermissions permissions = {});
+    static std::optional<ReportPageSettings> showPages(
+        QWidget *parent, const ReportTableView &view, const ReportEngine::Parameters &values = {},
+        ReportPreviewPermissions permissions = {}, const QString &title = {});
     // Setările furnizate înlocuiesc setările documentului numai în previzualizare și în ieșirile ei.
-    static void showPages(QWidget *parent, ReportDocument document,
-                          const std::optional<ReportPageSettings> &settings = std::nullopt,
-                          const ReportRenderer::Images &images = {},
-                          const ReportEngine::Parameters &values = {},
-                          const QFont &fallback = QFont(QStringLiteral("Arial"), 10),
-                          ReportPreviewPermissions permissions = {});
-    static void showPages(QWidget *parent, const ReportBook &book,
-                          ReportPreviewPermissions permissions = {});
+    static std::optional<ReportPageSettings> showPages(
+        QWidget *parent, ReportDocument document,
+        const std::optional<ReportPageSettings> &settings = std::nullopt,
+        const ReportRenderer::Images &images = {}, const ReportEngine::Parameters &values = {},
+        const QFont &fallback = QFont(QStringLiteral("Arial"), 10),
+        ReportPreviewPermissions permissions = {}, const QString &title = {});
+    // Întoarce numai foile cu setări schimbate; cheile sunt indicii foilor de la zero.
+    static QMap<int, ReportPageSettings> showPages(QWidget *parent, const ReportBook &book,
+                                                  ReportPreviewPermissions permissions = {});
     [[nodiscard]] int zoom() const { return m_zoom; }
     [[nodiscard]] QSizeF documentSize() const;
     void setZoom(int percent);
@@ -61,11 +64,10 @@ protected:
 
 private:
     static void savePdf(QWidget *parent, const ReportBook &book);
-    static void exportXlsx(QWidget *parent, const ReportDocument &document,
-                           const ReportEngine::Parameters &values, const QFont &fallback,
-                           const ReportRenderer::Images &images);
-    static void showPreview(QWidget *parent, std::variant<ReportBook::Sheet *, const ReportBook *> source,
-                            bool paged, ReportPreviewPermissions permissions);
+    static void exportXlsx(QWidget *parent, const QList<ReportBook::Sheet> &sheets);
+    static void showPreview(QWidget *parent, QList<ReportBook::Sheet> &sheets, bool paged,
+                            ReportPreviewPermissions permissions, const QString &title,
+                            const ReportBook *initialBook = nullptr);
     std::optional<ReportBook> m_book;
     QSizeF m_singleSheetPaper{0, 0};
     int m_pageIndex = 0;

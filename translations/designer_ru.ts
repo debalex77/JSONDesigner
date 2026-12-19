@@ -2072,6 +2072,14 @@ Extindere %3 × %4</source>
 <context>
     <name>ReportXlsx</name>
     <message>
+        <source>Registrul Excel nu conține foi.</source>
+        <translation>Книга Excel не содержит листов.</translation>
+    </message>
+    <message>
+        <source>Foaia %1: %2</source>
+        <translation>Лист %1: %2</translation>
+    </message>
+    <message>
         <source>Textul din celula %1 depășește limita Excel de 32.767 de caractere.</source>
         <translation>Текст в ячейке %1 превышает предел Excel в 32 767 символов.</translation>
     </message>
