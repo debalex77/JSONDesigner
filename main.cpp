@@ -13,6 +13,7 @@
 
 namespace {
 constexpr std::string_view kCheckCompatibility = "--check-compatibility";
+constexpr std::string_view kVersion = "--version";
 
 QString checkTemplate(const QString &source, const QTemporaryDir &directory)
 {
@@ -81,6 +82,10 @@ int checkCompatibility(const QStringList &paths)
 
 int main(int argc, char **argv)
 {
+    if (argc > 1 && std::string_view(argv[1]) == kVersion) {
+        QTextStream(stdout) << "JSONDesigner " << JSONDesigner::version() << '\n';
+        return 0;
+    }
     if (argc > 1 && std::string_view(argv[1]) == kCheckCompatibility) {
         const QCoreApplication app(argc, argv);
         return checkCompatibility(app.arguments().mid(2));
@@ -88,6 +93,7 @@ int main(int argc, char **argv)
 
     QApplication app(argc, argv);
     QCoreApplication::setApplicationName(QStringLiteral("JSONDesigner"));
+    QCoreApplication::setApplicationVersion(JSONDesigner::version());
     QApplication::setWindowIcon(QIcon(QStringLiteral(":/branding/jsondesigner.svg")));
     QSettings settings("JSONDesigner", "JSONDesigner");
 

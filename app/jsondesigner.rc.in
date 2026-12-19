@@ -1,1 +1,25 @@
+#include <windows.h>
+
 1 ICON "@CMAKE_CURRENT_SOURCE_DIR@/jsondesigner.ico"
+
+1 VERSIONINFO
+FILEVERSION @JSONDesigner_VERSION_MAJOR@,@JSONDesigner_VERSION_MINOR@,@JSONDesigner_VERSION_PATCH@,0
+PRODUCTVERSION @JSONDesigner_VERSION_MAJOR@,@JSONDesigner_VERSION_MINOR@,@JSONDesigner_VERSION_PATCH@,0
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "FileDescription", "JSON Spreadsheet Document Designer"
+            VALUE "FileVersion", "@JSONDesigner_VERSION@"
+            VALUE "ProductName", "JSONDesigner"
+            VALUE "ProductVersion", "@JSONDesigner_VERSION@"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1200
+    END
+END

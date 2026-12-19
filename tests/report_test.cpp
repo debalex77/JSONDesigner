@@ -487,6 +487,68 @@ class ReportTest : public QObject {
         checkPaper(pdfPath, {{595, 842}, {595, 842}, {842, 595}});
     }
 
+    void recoverInvalidPreviewSheets() {
+        auto document = ReportDocument::create(2, 1, 20, 20);
+        const ReportAreaSettings keepTogether{false, true};
+        QVERIFY(document.updateArea({}, {"Bloc", 0, 1}, Qt::Vertical, keepTogether).isEmpty());
+        ReportPageSettings valid;
+        valid.paperSize = "custom";
+        valid.size = {60, 80};
+        valid.margins = {5, 5, 5, 5};
+        valid.footer.enabled = true;
+        valid.footer.center = "[Date] [Time]";
+        valid.footer.height = 10;
+        auto second = valid;
+        second.footer.height = 40;
+        auto third = valid;
+        third.footer.height = 45;
+        const QDateTime timestamp(QDate(2001, 2, 3), QTime(4, 5));
+        const ReportBook book({{document, valid}, {document, second}, {document, third}},
+                              timestamp);
+        const ReportBook repaired({{document, valid}, {document, valid}, {document, valid}},
+                                  timestamp);
+        QCOMPARE(book.errorSheetIndex(), 1);
+        QCOMPARE(repaired.errorSheetIndex(), -1);
+        QCOMPARE(repaired.pageCount(), 3);
+
+        QWidget host;
+        QTimer::singleShot(0, &host, [&repaired] {
+            auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+            QVERIFY(dialog);
+            QTimer::singleShot(3000, dialog, &QDialog::reject);
+            auto *canvas = dialog->findChild<ReportPreviewWidget *>();
+            auto *number = dialog->findChild<QSpinBox *>("pageNumber");
+            auto *footer = dialog->findChild<QDoubleSpinBox *>("footerHeight");
+            auto *error = dialog->findChild<QLabel *>("pageError");
+            auto *print = dialog->findChild<QPushButton *>("printReport");
+            QVERIFY(canvas && number && footer && error && print);
+            QCOMPARE(canvas->pageCount(), 0);
+            QVERIFY(error->isVisible());
+            QVERIFY(!number->isEnabled() && !print->isEnabled());
+            QVERIFY(footer->isVisible());
+            QCOMPARE(footer->value(), 40.0);
+
+            footer->setValue(10);
+            QCOMPARE(canvas->pageCount(), 0);
+            QCOMPARE(footer->value(), 45.0);
+            footer->setValue(10);
+            QCOMPARE(canvas->pageCount(), 3);
+            QCOMPARE(number->value(), 3);
+            QVERIFY(!error->isVisible());
+            QVERIFY(number->isEnabled() && print->isEnabled());
+
+            const auto actual = canvas->viewport()->grab().toImage();
+            canvas->setBook(repaired);
+            canvas->setPageIndex(2);
+            QCOMPARE(actual, canvas->viewport()->grab().toImage());
+            dialog->accept();
+        });
+        const auto changes = ReportPreviewWidget::showPages(&host, book);
+        QCOMPARE(changes.keys(), (QList<int>{1, 2}));
+        QVERIFY(changes.value(1) == valid);
+        QVERIFY(changes.value(2) == valid);
+    }
+
     void renderPage() {
         auto doc = ReportDocument::create(9, 2, 10, 20);
         ReportPageSettings settings;

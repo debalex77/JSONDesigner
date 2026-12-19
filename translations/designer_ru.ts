@@ -570,6 +570,22 @@
 <context>
     <name>JSONDesigner</name>
     <message>
+        <source>Ajutor</source>
+        <translation>Справка</translation>
+    </message>
+    <message>
+        <source>Despre JSONDesigner</source>
+        <translation>О JSONDesigner</translation>
+    </message>
+    <message>
+        <source>Versiunea %1</source>
+        <translation>Версия %1</translation>
+    </message>
+    <message>
+        <source>Editor pentru crearea, editarea și tipărirea documentelor tabelare în format JSON.</source>
+        <translation>Редактор для создания, редактирования и печати табличных документов в формате JSON.</translation>
+    </message>
+    <message>
         <source>JSONDesigner</source>
         <translation>JSONDesigner</translation>
     </message>

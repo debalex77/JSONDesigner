@@ -16,11 +16,13 @@ public:
     explicit JSONDesigner(QWidget *parent = nullptr);
     ~JSONDesigner() override;
 
+    [[nodiscard]] static QString version();
     void open(QString file);
     void enablePreferences(QSettings &settings);
     void changeEvent(QEvent *event) override;
 
 private:
+    void showAbout();
     void generateReport();
     void previewParameters();
     void validateReport();

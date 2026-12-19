@@ -39,6 +39,13 @@ The application opens the [included invoice template](examples/invoice.json) if 
 
 On Windows, the Ninja configuration above produces `build/local/app/JSONDesignerApp.exe`.
 
+The application version appears in the window title and under **Help → About JSONDesigner**.
+To check it without opening the graphical interface, run:
+
+```sh
+./build/local/app/JSONDesignerApp --version
+```
+
 To check whether loading and saving a template without edits preserves its JSON content, run the command below. It does not modify the original file.
 
 ```sh

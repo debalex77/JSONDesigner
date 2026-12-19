@@ -241,10 +241,17 @@
     <addaction name="languageMenu"/>
     <addaction name="themeMenu"/>
    </widget>
+   <widget class="QMenu" name="helpMenu">
+    <property name="title">
+     <string>Ajutor</string>
+    </property>
+    <addaction name="aboutDesigner"/>
+   </widget>
    <addaction name="fileMenu"/>
    <addaction name="editMenu"/>
    <addaction name="viewMenu"/>
    <addaction name="settingsMenu"/>
+   <addaction name="helpMenu"/>
   </widget>
   <widget class="QToolBar" name="fileBar">
    <property name="windowTitle">
@@ -660,6 +667,14 @@
    </widget>
   </widget>
   <widget class="QStatusBar" name="statusbar"/>
+  <action name="aboutDesigner">
+   <property name="text">
+    <string>Despre JSONDesigner</string>
+   </property>
+   <property name="menuRole">
+    <enum>QAction::AboutRole</enum>
+   </property>
+  </action>
   <action name="clearContents">
    <property name="enabled"><bool>false</bool></property>
    <property name="text"><string>Șterge conținutul</string></property>

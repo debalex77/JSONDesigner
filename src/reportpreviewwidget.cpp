@@ -352,7 +352,8 @@ void ReportPreviewWidget::showPreview(QWidget *parent, QList<ReportBook::Sheet> 
         ui.pageError->setText(message);
         ui.pageError->setVisible(!message.isEmpty());
     };
-    const auto makeBook = [&sheets, &title, timestamp = QDateTime::currentDateTime()] {
+    const auto timestamp = initialBook ? initialBook->timestamp() : QDateTime::currentDateTime();
+    const auto makeBook = [&sheets, &title, timestamp] {
         ReportBook book(sheets, timestamp);
         book.setTitle(title);
         return book;
@@ -384,11 +385,16 @@ void ReportPreviewWidget::showPreview(QWidget *parent, QList<ReportBook::Sheet> 
             updateBandControls();
             updateDimensions();
         };
-        const auto refreshPages = [&ui, canvas, navigate, showWarning,
+        const auto refreshPages = [&ui, canvas, &sheets, &activeSheet, navigate, showWarning,
                                    canExportPdf = permissions.exportPdf](int page) {
             const QSignalBlocker numberBlocker(ui.pageNumber);
             const int count = canvas->pageCount();
             const auto &error = canvas->m_book->error();
+            if (!sheets.isEmpty()) {
+                if (const int index = canvas->m_book->errorSheetIndex(); index >= 0)
+                    activeSheet = index;
+                canvas->m_singleSheetPaper = effectiveSettings(sheets.at(activeSheet)).orientedSize();
+            }
             showWarning(error.isEmpty() ? canvas->m_book->formatWarning() : error);
             ui.printReport->setEnabled(count > 0);
             ui.exportPdf->setEnabled(canExportPdf && count > 0);
@@ -399,18 +405,15 @@ void ReportPreviewWidget::showPreview(QWidget *parent, QList<ReportBook::Sheet> 
             navigate();
         };
         canvas->setBook(initialBook ? *initialBook : makeBook());
-        refreshCopy = [canvas, &sheets, &activeSheet, makeBook, refreshPages] {
+        refreshCopy = [canvas, &activeSheet, makeBook, refreshPages] {
             const int oldFirst = canvas->m_book->firstPageOfSheet(activeSheet);
             const int offset = oldFirst >= 0 ? canvas->pageIndex() - oldFirst : 0;
             canvas->m_book = makeBook();
             const int first = canvas->m_book->firstPageOfSheet(activeSheet);
             const int next = canvas->m_book->firstPageOfSheet(activeSheet + 1);
             const int end = next >= 0 ? next : canvas->pageCount();
-            canvas->m_singleSheetPaper = effectiveSettings(sheets.at(activeSheet)).orientedSize();
             refreshPages(end > first && first >= 0 ? qBound(first, first + offset, end - 1) : 0);
         };
-        if (hasSource)
-            canvas->m_singleSheetPaper = effectiveSettings(sheets.constFirst()).orientedSize();
         refreshPages(0);
         connect(ui.printReport, &QPushButton::clicked, &scope, [&dialog, canvas] {
             ReportPrint::showDialog(&dialog, *canvas->m_book, canvas->pageIndex() + 1);

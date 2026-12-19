@@ -393,15 +393,28 @@ void JSONDesigner::setupFormatting()
     m_ui->view->addAction(menu->menuAction());
 }
 
+QString JSONDesigner::version()
+{
+    return QStringLiteral(JSONDESIGNER_VERSION);
+}
+
+void JSONDesigner::showAbout()
+{
+    QMessageBox::about(this, tr("Despre JSONDesigner"),
+                       tr("Versiunea %1").arg(version()) + QStringLiteral("\n\n")
+                           + tr("Editor pentru crearea, editarea și tipărirea documentelor tabelare în format JSON."));
+}
+
 void JSONDesigner::title()
 {
+    const auto designerTitle = QStringLiteral("JSONDesigner %1").arg(version());
     if (!m_ui->view->table.rowCount()) {
-        setWindowTitle(QStringLiteral("JSONDesigner"));
+        setWindowTitle(designerTitle);
         return;
     }
     const auto name = m_example ? tr("Exemplu de factură")
                                 : m_path.isEmpty() ? tr("Raport nou") : QFileInfo(m_path).fileName();
-    setWindowTitle(name + QStringLiteral("[*] — JSONDesigner"));
+    setWindowTitle(QStringLiteral("%1[*] — %2").arg(name, designerTitle));
 }
 
 void JSONDesigner::newReport()
@@ -558,6 +571,7 @@ JSONDesigner::JSONDesigner(QWidget *parent)
     }
 
     m_ui->settingsMenu->menuAction()->setVisible(false);
+    connect(m_ui->aboutDesigner, &QAction::triggered, this, &JSONDesigner::showAbout);
     connect(m_ui->pageSettings, &QAction::triggered, this, &JSONDesigner::editPageSettings);
     m_ui->newReport->setShortcuts(QKeySequence::New);
     connect(m_ui->newReport, &QAction::triggered, this, &JSONDesigner::newReport);
@@ -638,6 +652,7 @@ JSONDesigner::JSONDesigner(QWidget *parent)
     applyButtonStyle();
     m_ui->fileBar->setToolButtonStyle(Qt::ToolButtonIconOnly);
     setReportActive(false);
+    title();
     statusBar()->showMessage(
         tr("Dublu clic pentru editare  •  Tab pentru confirmare  •  Esc pentru anulare"));
 

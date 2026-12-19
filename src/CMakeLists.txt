@@ -7,6 +7,8 @@ target_link_libraries(JSONDesignerCore PUBLIC Qt6::Core Qt6::Gui)
 add_library(JSONDesignerWidgets STATIC reportvalidation.ui parameterinput.h parameterinput.cpp reportprint.h reportprint.cpp reportpreviewwidget.h reportpreviewwidget.cpp documentpreview.ui printcopyeditor.ui pagebandeditor.ui pagesettingsdialog.ui pagesettingsdialog.cpp reportruler.h reportruler.cpp cellformatdialog.h cellformatdialog.cpp cellnumberformat.cpp cellformatdialog.ui
     reportsearchbar.h reportsearchbar.cpp reportsearchbar.ui reportheaderview.h reportheaderview.cpp preferences.cpp tsv.cpp tsv.h instancetable.cpp instancetable.h instancetable.ui generationdialog.cpp generationdialog.ui parameterpreview.ui imageeditor.ui areaeditor.ui newreport.ui jsondesigner.ui jsondesigner.cpp jsondesigner.h reporttable.cpp reporttable.h)
 target_link_libraries(JSONDesignerWidgets PUBLIC JSONDesignerCore Qt6::Widgets Qt6::PrintSupport)
+set_property(SOURCE jsondesigner.cpp APPEND PROPERTY
+    COMPILE_DEFINITIONS JSONDESIGNER_VERSION="${JSONDesigner_VERSION}")
 
 qt6_add_translations(JSONDesignerWidgets
     SOURCE_TARGETS JSONDesignerWidgets JSONDesignerCore
