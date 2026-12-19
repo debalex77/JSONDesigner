@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>GenerationDialog</class>
+ <widget class="QDialog" name="GenerationDialog">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>1250</width><height>800</height></rect></property>
+  <property name="windowTitle"><string>Generare din regiuni</string></property>
+  <layout class="QVBoxLayout" name="layout">
+   <item><widget class="QSplitter" name="splitter">
+    <property name="orientation"><enum>Qt::Horizontal</enum></property>
+    <widget class="QWidget" name="controls">
+     <layout class="QVBoxLayout" name="leftLayout">
+      <item><widget class="QLabel" name="orderLabel"><property name="text"><string>Ordinea regiunilor</string></property></widget></item>
+      <item><layout class="QHBoxLayout" name="insertLayout">
+       <item><widget class="QComboBox" name="available"/></item>
+       <item><widget class="QComboBox" name="availableColumns"/></item>
+      </layout></item>
+      <item><layout class="QHBoxLayout" name="placementLayout">
+       <item><widget class="QPushButton" name="insertArea"><property name="text"><string>Adaugă jos</string></property></widget></item>
+       <item><widget class="QPushButton" name="appendRight"><property name="text"><string>Adaugă la dreapta</string></property></widget></item>
+      </layout></item>
+      <item><widget class="QListWidget" name="instances"/></item>
+      <item><layout class="QHBoxLayout" name="buttons">
+       <item><widget class="QPushButton" name="duplicate"><property name="text"><string>Duplică</string></property></widget></item>
+       <item><widget class="QPushButton" name="up"><property name="text"><string>Sus</string></property></widget></item>
+       <item><widget class="QPushButton" name="down"><property name="text"><string>Jos</string></property></widget></item>
+       <item><widget class="QPushButton" name="remove"><property name="text"><string>Elimină</string></property></widget></item>
+      </layout></item>
+      <item><widget class="QPushButton" name="editRows"><property name="text"><string>Editează în tabel…</string></property><property name="toolTip"><string>Editează împreună instanțele consecutive ale regiunii selectate.</string></property></widget></item>
+      <item><widget class="QLabel" name="valuesLabel"><property name="text"><string>Parametrii instanței selectate</string></property></widget></item>
+      <item><widget class="QComboBox" name="parameterName"/></item>
+      <item><widget class="QComboBox" name="parameterType"><property name="accessibleName"><string>Tipul valorii</string></property></widget></item>
+      <item><widget class="QLabel" name="inputWarning"><property name="wordWrap"><bool>true</bool></property></widget></item>
+      <item><widget class="QPlainTextEdit" name="parameterValue"><property name="tabChangesFocus"><bool>true</bool></property></widget></item>
+      <item><widget class="QPushButton" name="resetValue"><property name="text"><string>Restabilește marcajul</string></property></widget></item>
+     </layout>
+    </widget>
+    <widget class="ReportTableView" name="result"/>
+   </widget></item>
+   <item><widget class="QLabel" name="message"><property name="wordWrap"><bool>true</bool></property><property name="textFormat"><enum>Qt::PlainText</enum></property></widget></item>
+   <item><widget class="QLabel" name="sessionNote"><property name="wordWrap"><bool>true</bool></property><property name="text"><string>Ordinea și valorile se păstrează în memorie până la redeschiderea machetei sau închiderea aplicației. Reinițializarea preia valorile curente din F5.</string></property></widget></item>
+   <item><layout class="QHBoxLayout" name="actions">
+    <item><widget class="QPushButton" name="resetPlan"><property name="text"><string>Reinițializează din machetă…</string></property><property name="autoDefault"><bool>false</bool></property></widget></item>
+    <item><widget class="QPushButton" name="calculatePages">
+     <property name="text"><string>Calculează paginile</string></property>
+     <property name="autoDefault"><bool>false</bool></property>
+    </widget></item>
+    <item><widget class="QPushButton" name="viewResult">
+     <property name="text"><string>Vizualizare document (F7)</string></property>
+     <property name="autoDefault"><bool>false</bool></property>
+    </widget></item>
+    <item><widget class="QPushButton" name="previewResultPages">
+     <property name="text"><string>Pe pagini (F8)</string></property>
+     <property name="autoDefault"><bool>false</bool></property>
+    </widget></item>
+    <item><widget class="QPushButton" name="printReport">
+     <property name="text"><string>Tipărește…</string></property>
+     <property name="autoDefault"><bool>false</bool></property>
+    </widget></item>
+    <item><widget class="QPushButton" name="exportPdf">
+     <property name="text"><string>Exportă PDF…</string></property>
+     <property name="autoDefault"><bool>false</bool></property>
+    </widget></item>
+    <item><widget class="QPushButton" name="exportXlsx">
+     <property name="text"><string>Exportă Excel…</string></property>
+     <property name="autoDefault"><bool>false</bool></property>
+    </widget></item>
+    <item><widget class="QPushButton" name="saveResult"><property name="text"><string>Salvează rezultatul ca JSON…</string></property></widget></item>
+    <item><widget class="QPushButton" name="closeDialog"><property name="text"><string>Închide</string></property></widget></item>
+   </layout></item>
+  </layout>
+ </widget>
+ <customwidgets><customwidget><class>ReportTableView</class><extends>QTableView</extends><header>reporttable.h</header></customwidget></customwidgets>
+ <resources/>
+ <connections/>
+</ui>

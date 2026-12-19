@@ -1,0 +1,1417 @@
+{
+ "areas": {
+  "FacsimileFooter": [
+   34,
+   44
+  ],
+  "Footer": [
+   24,
+   30
+  ],
+  "Header": [
+   0,
+   15
+  ],
+  "Row": [
+   17,
+   17
+  ],
+  "TableHeader": [
+   16,
+   16
+  ],
+  "TableTotal": [
+   21,
+   21
+  ]
+ },
+ "cells": [
+  {
+   "borders": {
+    "left": 1
+   },
+   "col": 7,
+   "colSpan": 1,
+   "font": -1,
+   "hAlign": "left",
+   "numberFormat": null,
+   "parameter": "",
+   "row": 0,
+   "rowSpan": 1,
+   "text": "",
+   "vAlign": "bottom",
+   "wrap": false
+  },
+  {
+   "borders": {},
+   "col": 8,
+   "colSpan": 1,
+   "font": -1,
+   "hAlign": "left",
+   "numberFormat": null,
+   "parameter": "",
+   "row": 0,
+   "rowSpan": 1,
+   "text": "",
+   "vAlign": "bottom",
+   "wrap": false
+  },
+  {
+   "borders": {
+    "bottom": 3
+   },
+   "col": 9,
+   "colSpan": 2,
+   "font": 1,
+   "hAlign": "left",
+   "numberFormat": null,
+   "parameter": "",
+   "row": 0,
+   "rowSpan": 1,
+   "text": "Formularul nr. 868",
+   "vAlign": "bottom",
+   "wrap": false
+  },
+  {
+   "borders": {},
+   "col": 0,
+   "colSpan": 1,
+   "font": 0,
+   "hAlign": "left",
+   "numberFormat": null,
+   "parameter": "",
+   "row": 1,
+   "rowSpan": 1,
+   "text": "Furnizor",
+   "vAlign": "bottom",
+   "wrap": false
+  },
+  {
+   "borders": {},
+   "col": 2,
+   "colSpan": 5,
+   "font": 0,
+   "hAlign": "left",
+   "numberFormat": null,
+   "parameter": "Organization",
+   "row": 1,
+   "rowSpan": 1,
+   "text": "",
+   "vAlign": "top",
+   "wrap": false
+  },
+  {
+   "borders": {
+    "left": 1
+   },
+   "col": 7,
+   "colSpan": 1,
+   "font": 2,
+   "hAlign": "center",
+   "numberFormat": null,
+   "parameter": "",
+   "row": 1,
+   "rowSpan": 1,
+   "text": "",
+   "vAlign": "center",
+   "wrap": false
+  },
+  {
+   "borders": {
+    "left": 1
+   },
+   "col": 7,
+   "colSpan": 1,
+   "font": 2,
+   "hAlign": "center",
+   "numberFormat": null,
+   "parameter": "",
+   "row": 2,
+   "rowSpan": 1,
+   "text": "",
+   "vAlign": "center",
+   "wrap": false
+  },
+  {
+   "borders": {},
+   "col": 0,
+   "colSpan": 1,
+   "font": -1,
+   "hAlign": "left",
+   "numberFormat": null,
+   "parameter": "",
+   "row": 3,
+   "rowSpan": 1,
+   "text": "Adresa",
+   "vAlign": "bottom",
+   "wrap": false
+  },
+  {
+   "borders": {},
+   "col": 2,
+   "colSpan": 5,
+   "font": -1,
+   "hAlign": "left",
+   "numberFormat": null,
+   "parameter": "OrganizationAddress",
+   "row": 3,
+   "rowSpan": 1,
+   "text": "",
+   "vAlign": "bottom",
+   "wrap": false
+  },
+  {
+   "borders": {
+    "left": 1
+   },
+   "col": 7,
+   "colSpan": 1,
+   "font": 2,
+   "hAlign": "center",
+   "numberFormat": null,
+   "parameter": "",
+   "row": 3,
+   "rowSpan": 1,
+   "text": "",
+   "vAlign": "center",
+   "wrap": false
+  },
+  {
+   "borders": {},
+   "col": 0,
+   "colSpan": 1,
+   "font": -1,
+   "hAlign": "left",
+   "numberFormat": null,
+   "parameter": "",
+   "row": 4,
+   "rowSpan": 1,
+   "text": "tel.",
+   "vAlign": "bottom",
+   "wrap": false
+  },
+  {
+   "borders": {},
+   "col": 2,
+   "colSpan": 5,
+   "font": -1,
+   "hAlign": "left",
+   "numberFormat": null,
+   "parameter": "OrganizationPhone",
+   "row": 4,
+   "rowSpan": 1,
+   "text": "",
+   "vAlign": "bottom",
+   "wrap": false
+  },
+  {
+   "borders": {
+    "left": 1
+   },
+   "col": 7,
+   "colSpan": 1,
+   "font": 1,
+   "hAlign": "center",
+   "numberFormat": null,
+   "parameter": "",
+   "row": 4,
+   "rowSpan": 1,
+   "text": "",
+   "vAlign": "center",
+   "wrap": false
+  },
+  {
+   "borders": {},
+   "col": 0,
+   "colSpan": 1,
+   "font": -1,
+   "hAlign": "left",
+   "numberFormat": null,
+   "parameter": "",
+   "row": 5,
+   "rowSpan": 1,
+   "text": "Cont de decontare",
+   "vAlign": "bottom",
+   "wrap": false
+  },
+  {
+   "borders": {},
+   "col": 2,
+   "colSpan": 5,
+   "font": -1,
+   "hAlign": "left",
+   "numberFormat": null,
+   "parameter": "",
+   "row": 5,
+   "rowSpan": 1,
+   "template": true,
+   "text": "[BankAccountNumber] la [BankName]",
+   "vAlign": "bottom",
+   "wrap": false
+  },
+  {
+   "borders": {
+    "left": 1
+   },
+   "col": 7,
+   "colSpan": 4,
+   "font": 2,
+   "hAlign": "center",
+   "numberFormat": null,
+   "parameter": "",
+   "row": 5,
+   "rowSpan": 3,
+   "template": true,
+   "text": "FACTURA nr. [Number]\nСЧЕТ-ФАКТУРА",
+   "vAlign": "center",
+   "wrap": false
+  },
+  {
+   "borders": {},
+   "col": 0,
+   "colSpan": 1,
+   "font": -1,
+   "hAlign": "left",
+   "numberFormat": null,
+   "parameter": "",
+   "row": 6,
+   "rowSpan": 1,
+   "text": "Cod",
+   "vAlign": "bottom",
+   "wrap": false
+  },
+  {
+   "borders": {},
+   "col": 2,
+   "colSpan": 5,
+   "font": -1,
+   "hAlign": "left",
+   "numberFormat": null,
+   "parameter": "BankCode",
+   "row": 6,
+   "rowSpan": 1,
+   "text": "",
+   "vAlign": "bottom",
+   "wrap": false
+  },
+  {
+   "borders": {},
+   "col": 0,
+   "colSpan": 1,
+   "font": -1,
+   "hAlign": "left",
+   "numberFormat": null,
+   "parameter": "",
+   "row": 8,
+   "rowSpan": 1,
+   "text": "Codul fiscal",
+   "vAlign": "bottom",
+   "wrap": false
+  },
+  {
+   "borders": {},
+   "col": 2,
+   "colSpan": 5,
+   "font": -1,
+   "hAlign": "left",
+   "numberFormat": null,
+   "parameter": "FiscalCode",
+   "row": 8,
+   "rowSpan": 1,
+   "text": "",
+   "vAlign": "bottom",
+   "wrap": false
+  },
+  {
+   "borders": {
+    "left": 1
+   },
+   "col": 7,
+   "colSpan": 4,
+   "font": 1,
+   "hAlign": "center",
+   "numberFormat": {
+    "type": "template",
+    "parameters": {
+     "Date": {
+      "type": "date",
+      "pattern": "dd.MM.yyyy"
+     }
+    }
+   },
+   "parameter": "",
+   "row": 8,
+   "rowSpan": 1,
+   "template": true,
+   "text": "din [Date]",
+   "vAlign": "center",
+   "wrap": false
+  },
+  {
+   "borders": {},
+   "col": 0,
+   "colSpan": 1,
+   "font": -1,
+   "hAlign": "left",
+   "numberFormat": null,
+   "parameter": "",
+   "row": 9,
+   "rowSpan": 1,
+   "text": "Cod TVA",
+   "vAlign": "bottom",
+   "wrap": false
+  },
+  {
+   "borders": {},
+   "col": 2,
+   "colSpan": 5,
+   "font": -1,
+   "hAlign": "left",
+   "numberFormat": null,
+   "parameter": "VatCode",
+   "row": 9,
+   "rowSpan": 1,
+   "text": "",
+   "vAlign": "bottom",
+   "wrap": false
+  },
+  {
+   "borders": {
+    "left": 1
+   },
+   "col": 7,
+   "colSpan": 1,
+   "font": 0,
+   "hAlign": "left",
+   "numberFormat": null,
+   "parameter": "",
+   "row": 9,
+   "rowSpan": 1,
+   "text": "",
+   "vAlign": "bottom",
+   "wrap": false
+  },
+  {
+   "borders": {},
+   "col": 8,
+   "colSpan": 1,
+   "font": 0,
+   "hAlign": "left",
+   "numberFormat": null,
+   "parameter": "",
+   "row": 9,
+   "rowSpan": 1,
+   "text": "",
+   "vAlign": "bottom",
+   "wrap": false
+  },
+  {
+   "borders": {},
+   "col": 9,
+   "colSpan": 2,
+   "font": 0,
+   "hAlign": "right",
+   "numberFormat": null,
+   "parameter": "CurrencyNote",
+   "row": 9,
+   "rowSpan": 1,
+   "text": "",
+   "vAlign": "bottom",
+   "wrap": false
+  },
+  {
+   "borders": {
+    "left": 4,
+    "top": 3
+   },
+   "col": 0,
+   "colSpan": 1,
+   "font": -1,
+   "hAlign": "left",
+   "numberFormat": null,
+   "parameter": "",
+   "row": 10,
+   "rowSpan": 1,
+   "text": "Platitor, adresa",
+   "vAlign": "bottom",
+   "wrap": false
+  },
+  {
+   "borders": {
+    "top": 3
+   },
+   "col": 1,
+   "colSpan": 1,
+   "font": -1,
+   "hAlign": "left",
+   "numberFormat": null,
+   "parameter": "",
+   "row": 10,
+   "rowSpan": 1,
+   "text": "",
+   "vAlign": "bottom",
+   "wrap": false
+  },
+  {
+   "borders": {
+    "right": 3,
+    "top": 3
+   },
+   "col": 2,
+   "colSpan": 9,
+   "font": -1,
+   "hAlign": "left",
+   "numberFormat": null,
+   "parameter": "",
+   "row": 10,
+   "rowSpan": 2,
+   "template": true,
+   "text": "[PayerName]\n[PayerAddress]",
+   "vAlign": "top",
+   "wrap": true
+  },
+  {
+   "borders": {
+    "left": 4
+   },
+   "col": 0,
+   "colSpan": 1,
+   "font": -1,
+   "hAlign": "left",
+   "numberFormat": null,
+   "parameter": "",
+   "row": 11,
+   "rowSpan": 1,
+   "text": "",
+   "vAlign": "bottom",
+   "wrap": false
+  },
+  {
+   "borders": {
+    "left": 4
+   },
+   "col": 0,
+   "colSpan": 2,
+   "font": -1,
+   "hAlign": "left",
+   "numberFormat": null,
+   "parameter": "",
+   "row": 12,
+   "rowSpan": 1,
+   "text": "Cont de decontare",
+   "vAlign": "bottom",
+   "wrap": false
+  },
+  {
+   "borders": {
+    "bottom": 4,
+    "right": 3
+   },
+   "col": 2,
+   "colSpan": 9,
+   "font": -1,
+   "hAlign": "left",
+   "numberFormat": null,
+   "parameter": "PayerBankAccount",
+   "row": 12,
+   "rowSpan": 2,
+   "text": "",
+   "vAlign": "top",
+   "wrap": false
+  },
+  {
+   "borders": {
+    "bottom": 4,
+    "left": 4
+   },
+   "col": 0,
+   "colSpan": 1,
+   "font": -1,
+   "hAlign": "left",
+   "numberFormat": null,
+   "parameter": "",
+   "row": 13,
+   "rowSpan": 1,
+   "text": "",
+   "vAlign": "bottom",
+   "wrap": false
+  },
+  {
+   "borders": {
+    "bottom": 4
+   },
+   "col": 1,
+   "colSpan": 1,
+   "font": -1,
+   "hAlign": "left",
+   "numberFormat": null,
+   "parameter": "",
+   "row": 13,
+   "rowSpan": 1,
+   "text": "",
+   "vAlign": "bottom",
+   "wrap": false
+  },
+  {
+   "borders": {
+    "left": 4,
+    "top": 3
+   },
+   "col": 0,
+   "colSpan": 1,
+   "font": -1,
+   "hAlign": "left",
+   "numberFormat": null,
+   "parameter": "",
+   "row": 14,
+   "rowSpan": 1,
+   "text": "Destinatar",
+   "vAlign": "bottom",
+   "wrap": false
+  },
+  {
+   "borders": {
+    "top": 3
+   },
+   "col": 1,
+   "colSpan": 1,
+   "font": -1,
+   "hAlign": "left",
+   "numberFormat": null,
+   "parameter": "",
+   "row": 14,
+   "rowSpan": 1,
+   "text": "",
+   "vAlign": "bottom",
+   "wrap": false
+  },
+  {
+   "borders": {
+    "right": 3,
+    "top": 3
+   },
+   "col": 2,
+   "colSpan": 9,
+   "font": -1,
+   "hAlign": "left",
+   "numberFormat": null,
+   "parameter": "",
+   "row": 14,
+   "rowSpan": 2,
+   "template": true,
+   "text": "[CustomerName]\n[CustomerAddress]",
+   "vAlign": "top",
+   "wrap": true
+  },
+  {
+   "borders": {
+    "left": 4
+   },
+   "col": 0,
+   "colSpan": 1,
+   "font": -1,
+   "hAlign": "left",
+   "numberFormat": null,
+   "parameter": "",
+   "row": 15,
+   "rowSpan": 1,
+   "text": "",
+   "vAlign": "bottom",
+   "wrap": false
+  },
+  {
+   "borders": {},
+   "col": 1,
+   "colSpan": 1,
+   "font": -1,
+   "hAlign": "left",
+   "numberFormat": null,
+   "parameter": "",
+   "row": 15,
+   "rowSpan": 1,
+   "text": "",
+   "vAlign": "bottom",
+   "wrap": false
+  },
+  {
+   "borders": {
+    "bottom": 3,
+    "left": 3,
+    "right": 3,
+    "top": 3
+   },
+   "col": 0,
+   "colSpan": 1,
+   "font": -1,
+   "hAlign": "center",
+   "numberFormat": null,
+   "parameter": "",
+   "row": 16,
+   "rowSpan": 1,
+   "text": "Nr. d/o",
+   "vAlign": "center",
+   "wrap": true
+  },
+  {
+   "borders": {
+    "bottom": 3,
+    "right": 3,
+    "top": 3
+   },
+   "col": 1,
+   "colSpan": 4,
+   "font": -1,
+   "hAlign": "center",
+   "numberFormat": null,
+   "parameter": "",
+   "row": 16,
+   "rowSpan": 1,
+   "text": "Denumirea",
+   "vAlign": "center",
+   "wrap": true
+  },
+  {
+   "borders": {
+    "bottom": 3,
+    "left": 3,
+    "right": 3,
+    "top": 3
+   },
+   "col": 5,
+   "colSpan": 1,
+   "font": -1,
+   "hAlign": "center",
+   "numberFormat": null,
+   "parameter": "",
+   "row": 16,
+   "rowSpan": 1,
+   "text": "Un",
+   "vAlign": "center",
+   "wrap": true
+  },
+  {
+   "borders": {
+    "bottom": 3,
+    "left": 3,
+    "right": 3,
+    "top": 3
+   },
+   "col": 6,
+   "colSpan": 1,
+   "font": -1,
+   "hAlign": "center",
+   "numberFormat": null,
+   "parameter": "",
+   "row": 16,
+   "rowSpan": 1,
+   "text": "Cantitatea",
+   "vAlign": "center",
+   "wrap": true
+  },
+  {
+   "borders": {
+    "bottom": 3,
+    "left": 3,
+    "right": 3,
+    "top": 3
+   },
+   "col": 7,
+   "colSpan": 1,
+   "font": -1,
+   "hAlign": "center",
+   "numberFormat": null,
+   "parameter": "",
+   "row": 16,
+   "rowSpan": 1,
+   "text": "Pretul",
+   "vAlign": "center",
+   "wrap": true
+  },
+  {
+   "borders": {
+    "bottom": 3,
+    "left": 3,
+    "right": 3,
+    "top": 3
+   },
+   "col": 8,
+   "colSpan": 1,
+   "font": -1,
+   "hAlign": "center",
+   "numberFormat": null,
+   "parameter": "",
+   "row": 16,
+   "rowSpan": 1,
+   "text": "Suma fara TVA",
+   "vAlign": "center",
+   "wrap": true
+  },
+  {
+   "borders": {
+    "bottom": 3,
+    "left": 3,
+    "right": 3,
+    "top": 3
+   },
+   "col": 9,
+   "colSpan": 1,
+   "font": -1,
+   "hAlign": "center",
+   "numberFormat": null,
+   "parameter": "",
+   "row": 16,
+   "rowSpan": 1,
+   "text": "TVA",
+   "vAlign": "center",
+   "wrap": true
+  },
+  {
+   "borders": {
+    "bottom": 3,
+    "left": 3,
+    "right": 3,
+    "top": 3
+   },
+   "col": 10,
+   "colSpan": 1,
+   "font": 0,
+   "hAlign": "center",
+   "numberFormat": null,
+   "parameter": "",
+   "row": 16,
+   "rowSpan": 1,
+   "text": "Total",
+   "vAlign": "center",
+   "wrap": true
+  },
+  {
+   "borders": {
+    "bottom": 4,
+    "left": 4,
+    "right": 4,
+    "top": 4
+   },
+   "col": 0,
+   "colSpan": 1,
+   "font": 1,
+   "hAlign": "center",
+   "numberFormat": {
+    "type": "number",
+    "decimals": 0,
+    "grouping": false
+   },
+   "parameter": "LineNumber",
+   "row": 17,
+   "rowSpan": 1,
+   "text": "",
+   "vAlign": "bottom",
+   "wrap": true
+  },
+  {
+   "borders": {
+    "bottom": 4,
+    "right": 4,
+    "top": 4
+   },
+   "col": 1,
+   "colSpan": 4,
+   "font": 1,
+   "hAlign": "left",
+   "numberFormat": null,
+   "parameter": "Item",
+   "row": 17,
+   "rowSpan": 1,
+   "text": "",
+   "vAlign": "bottom",
+   "wrap": true
+  },
+  {
+   "borders": {
+    "bottom": 4,
+    "left": 4,
+    "right": 4,
+    "top": 4
+   },
+   "col": 5,
+   "colSpan": 1,
+   "font": 1,
+   "hAlign": "center",
+   "numberFormat": null,
+   "parameter": "Unit",
+   "row": 17,
+   "rowSpan": 1,
+   "text": "",
+   "vAlign": "bottom",
+   "wrap": false
+  },
+  {
+   "borders": {
+    "bottom": 4,
+    "left": 4,
+    "right": 4,
+    "top": 4
+   },
+   "col": 6,
+   "colSpan": 1,
+   "font": 1,
+   "hAlign": "right",
+   "numberFormat": {
+    "type": "number",
+    "decimals": 3,
+    "grouping": true,
+    "decimalSeparator": ",",
+    "groupSeparator": " ",
+    "trimTrailingZeros": true
+   },
+   "parameter": "Quantity",
+   "row": 17,
+   "rowSpan": 1,
+   "text": "",
+   "vAlign": "bottom",
+   "wrap": false
+  },
+  {
+   "borders": {
+    "bottom": 4,
+    "left": 4,
+    "right": 4,
+    "top": 4
+   },
+   "col": 7,
+   "colSpan": 1,
+   "font": 1,
+   "hAlign": "right",
+   "numberFormat": {
+    "type": "number",
+    "decimals": 2,
+    "grouping": true,
+    "decimalSeparator": ",",
+    "groupSeparator": " "
+   },
+   "parameter": "Price",
+   "row": 17,
+   "rowSpan": 1,
+   "text": "",
+   "vAlign": "bottom",
+   "wrap": false
+  },
+  {
+   "borders": {
+    "bottom": 4,
+    "left": 4,
+    "right": 4,
+    "top": 4
+   },
+   "col": 8,
+   "colSpan": 1,
+   "font": 1,
+   "hAlign": "right",
+   "numberFormat": {
+    "type": "number",
+    "decimals": 2,
+    "grouping": true,
+    "decimalSeparator": ",",
+    "groupSeparator": " "
+   },
+   "parameter": "NetAmount",
+   "row": 17,
+   "rowSpan": 1,
+   "text": "",
+   "vAlign": "bottom",
+   "wrap": false
+  },
+  {
+   "borders": {
+    "bottom": 4,
+    "left": 4,
+    "right": 4,
+    "top": 4
+   },
+   "col": 9,
+   "colSpan": 1,
+   "font": 1,
+   "hAlign": "right",
+   "numberFormat": {
+    "type": "number",
+    "decimals": 2,
+    "grouping": true,
+    "decimalSeparator": ",",
+    "groupSeparator": " "
+   },
+   "parameter": "VatAmount",
+   "row": 17,
+   "rowSpan": 1,
+   "text": "",
+   "vAlign": "bottom",
+   "wrap": false
+  },
+  {
+   "borders": {
+    "bottom": 4,
+    "left": 4,
+    "right": 4,
+    "top": 4
+   },
+   "col": 10,
+   "colSpan": 1,
+   "font": 1,
+   "hAlign": "right",
+   "numberFormat": {
+    "type": "number",
+    "decimals": 2,
+    "grouping": true,
+    "decimalSeparator": ",",
+    "groupSeparator": " "
+   },
+   "parameter": "Total",
+   "row": 17,
+   "rowSpan": 1,
+   "text": "",
+   "vAlign": "bottom",
+   "wrap": false
+  },
+  {
+   "borders": {},
+   "col": 7,
+   "colSpan": 1,
+   "font": 4,
+   "hAlign": "left",
+   "numberFormat": null,
+   "parameter": "",
+   "row": 21,
+   "rowSpan": 1,
+   "text": "Total",
+   "vAlign": "bottom",
+   "wrap": false
+  },
+  {
+   "borders": {
+    "bottom": 4,
+    "left": 4,
+    "right": 4,
+    "top": 4
+   },
+   "col": 8,
+   "colSpan": 1,
+   "font": 0,
+   "hAlign": "right",
+   "numberFormat": {
+    "type": "number",
+    "decimals": 2,
+    "grouping": true,
+    "decimalSeparator": ",",
+    "groupSeparator": " "
+   },
+   "parameter": "NetAmount",
+   "row": 21,
+   "rowSpan": 1,
+   "text": "",
+   "vAlign": "bottom",
+   "wrap": false
+  },
+  {
+   "borders": {
+    "bottom": 4,
+    "left": 4,
+    "right": 4,
+    "top": 4
+   },
+   "col": 9,
+   "colSpan": 1,
+   "font": 0,
+   "hAlign": "right",
+   "numberFormat": {
+    "type": "number",
+    "decimals": 2,
+    "grouping": true,
+    "decimalSeparator": ",",
+    "groupSeparator": " "
+   },
+   "parameter": "VatAmount",
+   "row": 21,
+   "rowSpan": 1,
+   "text": "",
+   "vAlign": "bottom",
+   "wrap": false
+  },
+  {
+   "borders": {
+    "bottom": 4,
+    "left": 4,
+    "right": 4,
+    "top": 4
+   },
+   "col": 10,
+   "colSpan": 1,
+   "font": 0,
+   "hAlign": "right",
+   "numberFormat": {
+    "type": "number",
+    "decimals": 2,
+    "grouping": true,
+    "decimalSeparator": ",",
+    "groupSeparator": " "
+   },
+   "parameter": "Total",
+   "row": 21,
+   "rowSpan": 1,
+   "text": "",
+   "vAlign": "bottom",
+   "wrap": false
+  },
+  {
+   "borders": {},
+   "col": 0,
+   "colSpan": 11,
+   "font": -1,
+   "hAlign": "left",
+   "numberFormat": null,
+   "parameter": "FooterText",
+   "row": 25,
+   "rowSpan": 2,
+   "text": "",
+   "vAlign": "top",
+   "wrap": false
+  },
+  {
+   "borders": {},
+   "col": 0,
+   "colSpan": 1,
+   "font": -1,
+   "hAlign": "left",
+   "numberFormat": null,
+   "parameter": "",
+   "row": 28,
+   "rowSpan": 1,
+   "text": "Director",
+   "vAlign": "bottom",
+   "wrap": false
+  },
+  {
+   "borders": {},
+   "col": 2,
+   "colSpan": 6,
+   "font": -1,
+   "hAlign": "left",
+   "numberFormat": null,
+   "parameter": "Director",
+   "row": 28,
+   "rowSpan": 1,
+   "text": "",
+   "vAlign": "bottom",
+   "wrap": false
+  },
+  {
+   "borders": {},
+   "col": 0,
+   "colSpan": 1,
+   "font": -1,
+   "hAlign": "left",
+   "numberFormat": null,
+   "parameter": "",
+   "row": 30,
+   "rowSpan": 1,
+   "text": "Contabil-sef",
+   "vAlign": "bottom",
+   "wrap": false
+  },
+  {
+   "borders": {},
+   "col": 2,
+   "colSpan": 6,
+   "font": -1,
+   "hAlign": "left",
+   "numberFormat": null,
+   "parameter": "ChiefAccountant",
+   "row": 30,
+   "rowSpan": 1,
+   "text": "",
+   "vAlign": "bottom",
+   "wrap": false
+  },
+  {
+   "borders": {},
+   "col": 0,
+   "colSpan": 11,
+   "font": -1,
+   "hAlign": "left",
+   "numberFormat": null,
+   "parameter": "FooterText",
+   "row": 36,
+   "rowSpan": 2,
+   "text": "",
+   "vAlign": "top",
+   "wrap": false
+  },
+  {
+   "borders": {},
+   "col": 0,
+   "colSpan": 1,
+   "font": -1,
+   "hAlign": "left",
+   "numberFormat": null,
+   "parameter": "",
+   "row": 39,
+   "rowSpan": 1,
+   "text": "Director",
+   "vAlign": "bottom",
+   "wrap": false
+  },
+  {
+   "borders": {},
+   "col": 2,
+   "colSpan": 6,
+   "font": -1,
+   "hAlign": "left",
+   "numberFormat": null,
+   "parameter": "Director",
+   "row": 39,
+   "rowSpan": 1,
+   "text": "",
+   "vAlign": "bottom",
+   "wrap": false
+  },
+  {
+   "borders": {},
+   "col": 0,
+   "colSpan": 1,
+   "font": -1,
+   "hAlign": "left",
+   "numberFormat": null,
+   "parameter": "",
+   "row": 42,
+   "rowSpan": 1,
+   "text": "Contabil-sef",
+   "vAlign": "bottom",
+   "wrap": false
+  },
+  {
+   "borders": {},
+   "col": 2,
+   "colSpan": 6,
+   "font": -1,
+   "hAlign": "left",
+   "numberFormat": null,
+   "parameter": "ChiefAccountant",
+   "row": 42,
+   "rowSpan": 1,
+   "text": "",
+   "vAlign": "bottom",
+   "wrap": false
+  }
+ ],
+ "columns": [
+  10.14,
+  16.76,
+  29.17,
+  9.52,
+  14.69,
+  14.28,
+  26.28,
+  13.86,
+  14.9,
+  15.1,
+  15.3
+ ],
+ "fonts": [
+  {
+   "bold": true,
+   "family": "Arial",
+   "italic": false,
+   "size": 9.0,
+   "underline": false
+  },
+  {
+   "bold": false,
+   "family": "Arial",
+   "italic": false,
+   "size": 8.3,
+   "underline": false
+  },
+  {
+   "bold": true,
+   "family": "Arial",
+   "italic": false,
+   "size": 11.3,
+   "underline": false
+  },
+  {
+   "bold": true,
+   "family": "Arial",
+   "italic": false,
+   "size": 8.3,
+   "underline": false
+  },
+  {
+   "bold": true,
+   "family": "Arial",
+   "italic": false,
+   "size": 9.8,
+   "underline": false
+  }
+ ],
+ "images": [
+  {
+   "col": 7,
+   "colSpan": 4,
+   "name": "Logo",
+   "row": 1,
+   "rowSpan": 4
+  },
+  {
+   "col": 5,
+   "colSpan": 3,
+   "name": "DirectorSignature",
+   "row": 36,
+   "rowSpan": 4
+  },
+  {
+   "col": 3,
+   "colSpan": 3,
+   "name": "Stamp",
+   "row": 35,
+   "rowSpan": 10
+  },
+  {
+   "col": 5,
+   "colSpan": 3,
+   "name": "ChiefAccountantSignature",
+   "row": 40,
+   "rowSpan": 4
+  }
+ ],
+ "locale": "ro_MD",
+ "page": {},
+ "rows": [
+  {
+   "height": 0
+  },
+  {
+   "height": 0
+  },
+  {
+   "height": 0
+  },
+  {
+   "height": 0
+  },
+  {
+   "height": 0
+  },
+  {
+   "height": 10
+  },
+  {
+   "height": 0
+  },
+  {
+   "height": 10
+  },
+  {
+   "height": 0
+  },
+  {
+   "height": 0
+  },
+  {
+   "height": 0
+  },
+  {
+   "height": 9
+  },
+  {
+   "height": 0
+  },
+  {
+   "height": 8
+  },
+  {
+   "height": 0
+  },
+  {
+   "height": 0
+  },
+  {
+   "height": 20
+  },
+  {
+   "height": 0
+  },
+  {
+   "height": 0
+  },
+  {
+   "height": 36
+  },
+  {
+   "height": 0
+  },
+  {
+   "height": 0
+  },
+  {
+   "height": 0
+  },
+  {
+   "height": 0
+  },
+  {
+   "height": 0
+  },
+  {
+   "height": 0
+  },
+  {
+   "height": 0
+  },
+  {
+   "height": 0
+  },
+  {
+   "height": 0
+  },
+  {
+   "height": 0
+  },
+  {
+   "height": 0
+  },
+  {
+   "height": 0
+  },
+  {
+   "height": 0
+  },
+  {
+   "height": 0
+  },
+  {
+   "height": 0
+  },
+  {
+   "height": 0
+  },
+  {
+   "height": 0
+  },
+  {
+   "height": 0
+  },
+  {
+   "height": 0
+  },
+  {
+   "height": 0
+  },
+  {
+   "height": 0
+  },
+  {
+   "height": 0
+  },
+  {
+   "height": 0
+  }
+ ],
+ "source": "payment invoice"
+}

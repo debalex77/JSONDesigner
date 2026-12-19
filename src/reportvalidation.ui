@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>ReportValidation</class>
+ <widget class="QDialog" name="ReportValidation">
+  <property name="geometry">
+   <rect><x>0</x><y>0</y><width>800</width><height>420</height></rect>
+  </property>
+  <property name="windowTitle"><string>Verificarea machetei</string></property>
+  <layout class="QVBoxLayout" name="layout">
+   <item>
+    <widget class="QLabel" name="summary"/>
+   </item>
+   <item>
+    <widget class="QTreeWidget" name="issues">
+     <property name="rootIsDecorated"><bool>false</bool></property>
+     <property name="itemsExpandable"><bool>false</bool></property>
+     <property name="allColumnsShowFocus"><bool>true</bool></property>
+     <property name="alternatingRowColors"><bool>true</bool></property>
+     <column>
+      <property name="text"><string>Severitate</string></property>
+     </column>
+     <column>
+      <property name="text"><string>Cale JSON</string></property>
+     </column>
+     <column>
+      <property name="text"><string>Mesaj</string></property>
+     </column>
+    </widget>
+   </item>
+   <item>
+    <widget class="QDialogButtonBox" name="buttons">
+     <property name="standardButtons"><set>QDialogButtonBox::Close</set></property>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

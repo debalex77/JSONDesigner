@@ -1,0 +1,544 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>CellFormatDialog</class>
+ <widget class="QDialog" name="CellFormatDialog">
+  <property name="windowTitle"><string>Formatare celule</string></property>
+  <layout class="QVBoxLayout" name="mainLayout">
+   <item><widget class="QTabWidget" name="formatTabs">
+    <widget class="QWidget" name="numberFormatTab">
+     <attribute name="title">
+      <string>Format</string>
+     </attribute>
+     <layout class="QVBoxLayout" name="numberFormatLayout">
+      <item>
+       <layout class="QHBoxLayout" name="templateHeader">
+        <item><widget class="QLabel" name="formatParameterLabel">
+         <property name="text"><string>Parametru</string></property>
+         <property name="buddy"><cstring>formatParameter</cstring></property>
+        </widget></item>
+        <item><widget class="QComboBox" name="formatParameter">
+         <property name="sizeAdjustPolicy"><enum>QComboBox::AdjustToMinimumContentsLengthWithIcon</enum></property>
+         <property name="minimumContentsLength"><number>12</number></property>
+        </widget></item>
+        <item><widget class="QLabel" name="templateLocaleLabel">
+         <property name="text"><string>Localizare șablon</string></property>
+         <property name="buddy"><cstring>templateLocale</cstring></property>
+        </widget></item>
+        <item><widget class="QComboBox" name="templateLocale">
+         <property name="editable"><bool>true</bool></property>
+         <property name="insertPolicy"><enum>QComboBox::NoInsert</enum></property>
+        </widget></item>
+       </layout>
+      </item>
+      <item><widget class="QGroupBox" name="templateBox">
+       <property name="title"><string>Șablon complet</string></property>
+       <layout class="QVBoxLayout" name="templateLayout">
+        <item><widget class="QLabel" name="templateExample">
+         <property name="textFormat"><enum>Qt::PlainText</enum></property>
+         <property name="wordWrap"><bool>true</bool></property>
+         <property name="textInteractionFlags"><set>Qt::TextSelectableByMouse</set></property>
+        </widget></item>
+        <item><widget class="QLabel" name="templateWarning">
+         <property name="textFormat"><enum>Qt::PlainText</enum></property>
+         <property name="wordWrap"><bool>true</bool></property>
+        </widget></item>
+       </layout>
+      </widget></item>
+      <item>
+       <layout class="QHBoxLayout" name="formatHeader">
+        <item>
+         <widget class="QLabel" name="formatTypeLabel">
+          <property name="text">
+           <string>Categorie</string>
+          </property>
+          <property name="buddy">
+           <cstring>formatType</cstring>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QComboBox" name="formatType"/>
+        </item>
+        <item>
+         <widget class="QLabel" name="formatLocaleLabel">
+          <property name="text">
+           <string>Localizare</string>
+          </property>
+          <property name="buddy">
+           <cstring>formatLocale</cstring>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QComboBox" name="formatLocale">
+          <property name="editable">
+           <bool>true</bool>
+          </property>
+          <property name="insertPolicy">
+           <enum>QComboBox::NoInsert</enum>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+      <item>
+       <widget class="QGroupBox" name="formatExampleBox">
+        <property name="title">
+         <string>Exemplu</string>
+        </property>
+        <layout class="QVBoxLayout" name="exampleLayout">
+         <item>
+          <widget class="QLabel" name="formatExample">
+           <property name="textFormat">
+            <enum>Qt::PlainText</enum>
+           </property>
+           <property name="wordWrap">
+            <bool>true</bool>
+           </property>
+           <property name="textInteractionFlags">
+            <set>Qt::TextSelectableByMouse</set>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+      </item>
+      <item>
+       <widget class="QWidget" name="numericOptions">
+        <layout class="QVBoxLayout" name="numericLayout">
+         <item>
+          <layout class="QHBoxLayout" name="numbersLayout">
+           <item>
+            <layout class="QFormLayout" name="precisionForm">
+             <property name="fieldGrowthPolicy">
+              <enum>QFormLayout::AllNonFixedFieldsGrow</enum>
+             </property>
+             <item row="0" column="0">
+              <widget class="QLabel" name="decimalsLabel">
+               <property name="text">
+                <string>Zecimale</string>
+               </property>
+               <property name="buddy">
+                <cstring>decimals</cstring>
+               </property>
+              </widget>
+             </item>
+             <item row="0" column="1">
+              <widget class="QSpinBox" name="decimals">
+               <property name="minimum">
+                <number>0</number>
+               </property>
+               <property name="maximum">
+                <number>15</number>
+               </property>
+              </widget>
+             </item>
+             <item row="1" column="0">
+              <widget class="QLabel" name="minimumIntegerDigitsLabel">
+               <property name="text">
+                <string>Cifre întregi minime</string>
+               </property>
+               <property name="buddy">
+                <cstring>minimumIntegerDigits</cstring>
+               </property>
+              </widget>
+             </item>
+             <item row="1" column="1">
+              <widget class="QSpinBox" name="minimumIntegerDigits">
+               <property name="minimum">
+                <number>1</number>
+               </property>
+               <property name="maximum">
+                <number>1000</number>
+               </property>
+              </widget>
+             </item>
+             <item row="2" column="0">
+              <widget class="QLabel" name="decimalSeparatorLabel">
+               <property name="text">
+                <string>Separator zecimal</string>
+               </property>
+               <property name="buddy">
+                <cstring>decimalSeparator</cstring>
+               </property>
+              </widget>
+             </item>
+             <item row="2" column="1">
+              <widget class="QComboBox" name="decimalSeparator">
+               <property name="editable">
+                <bool>true</bool>
+               </property>
+               <property name="insertPolicy">
+                <enum>QComboBox::NoInsert</enum>
+               </property>
+              </widget>
+             </item>
+             <item row="3" column="0">
+              <widget class="QLabel" name="groupSeparatorLabel">
+               <property name="text">
+                <string>Separator mii</string>
+               </property>
+               <property name="buddy">
+                <cstring>groupSeparator</cstring>
+               </property>
+              </widget>
+             </item>
+             <item row="3" column="1">
+              <widget class="QComboBox" name="groupSeparator">
+               <property name="editable">
+                <bool>true</bool>
+               </property>
+               <property name="insertPolicy">
+                <enum>QComboBox::NoInsert</enum>
+               </property>
+              </widget>
+             </item>
+             <item row="4" column="0" colspan="2">
+              <widget class="QCheckBox" name="grouping">
+               <property name="text">
+                <string>Grupează miile</string>
+               </property>
+              </widget>
+             </item>
+             <item row="5" column="0" colspan="2">
+              <widget class="QCheckBox" name="trimTrailingZeros">
+               <property name="text">
+                <string>Elimină zerourile finale</string>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <layout class="QFormLayout" name="affixForm">
+             <property name="fieldGrowthPolicy">
+              <enum>QFormLayout::AllNonFixedFieldsGrow</enum>
+             </property>
+             <item row="0" column="0">
+              <widget class="QLabel" name="negativeStyleLabel">
+               <property name="text">
+                <string>Valori negative</string>
+               </property>
+               <property name="buddy">
+                <cstring>negativeStyle</cstring>
+               </property>
+              </widget>
+             </item>
+             <item row="0" column="1">
+              <widget class="QComboBox" name="negativeStyle"/>
+             </item>
+             <item row="1" column="0">
+              <widget class="QLabel" name="prefixLabel">
+               <property name="text">
+                <string>Prefix</string>
+               </property>
+               <property name="buddy">
+                <cstring>prefix</cstring>
+               </property>
+              </widget>
+             </item>
+             <item row="1" column="1">
+              <widget class="QLineEdit" name="prefix"/>
+             </item>
+             <item row="2" column="0">
+              <widget class="QLabel" name="suffixLabel">
+               <property name="text">
+                <string>Sufix</string>
+               </property>
+               <property name="buddy">
+                <cstring>suffix</cstring>
+               </property>
+              </widget>
+             </item>
+             <item row="2" column="1">
+              <widget class="QLineEdit" name="suffix"/>
+             </item>
+             <item row="3" column="0" colspan="2">
+              <widget class="QCheckBox" name="replaceZero">
+               <property name="text">
+                <string>Înlocuiește zero</string>
+               </property>
+              </widget>
+             </item>
+             <item row="4" column="0">
+              <widget class="QLabel" name="zeroTextLabel">
+               <property name="text">
+                <string>Text pentru zero</string>
+               </property>
+               <property name="buddy">
+                <cstring>zeroText</cstring>
+               </property>
+              </widget>
+             </item>
+             <item row="4" column="1">
+              <widget class="QLineEdit" name="zeroText">
+               <property name="placeholderText">
+                <string>Gol pentru a ascunde zero</string>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+          </layout>
+         </item>
+         <item>
+          <widget class="QWidget" name="currencyOptions">
+           <layout class="QHBoxLayout" name="currencyLayout">
+            <item>
+             <widget class="QLabel" name="currencyLabel">
+              <property name="text">
+               <string>Monedă</string>
+              </property>
+              <property name="buddy">
+               <cstring>currency</cstring>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QComboBox" name="currency">
+              <property name="editable">
+               <bool>true</bool>
+              </property>
+              <property name="insertPolicy">
+               <enum>QComboBox::NoInsert</enum>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QComboBox" name="currencyPosition"/>
+            </item>
+            <item>
+             <widget class="QCheckBox" name="currencySpacing">
+              <property name="text">
+               <string>Spațiu între sumă și monedă</string>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </widget>
+         </item>
+         <item>
+          <widget class="QCheckBox" name="multiplyBy100">
+           <property name="text">
+            <string>Înmulțește valoarea cu 100</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+      </item>
+      <item>
+       <widget class="QWidget" name="dateOptions">
+        <layout class="QFormLayout" name="dateForm">
+         <property name="fieldGrowthPolicy">
+          <enum>QFormLayout::AllNonFixedFieldsGrow</enum>
+         </property>
+         <item row="0" column="0">
+          <widget class="QLabel" name="patternLabel">
+           <property name="text">
+            <string>Mască Qt</string>
+           </property>
+           <property name="buddy">
+            <cstring>pattern</cstring>
+           </property>
+          </widget>
+         </item>
+         <item row="0" column="1">
+          <widget class="QComboBox" name="pattern">
+           <property name="editable">
+            <bool>true</bool>
+           </property>
+           <property name="insertPolicy">
+            <enum>QComboBox::NoInsert</enum>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+      </item>
+      <item>
+       <widget class="QWidget" name="booleanOptions">
+        <layout class="QFormLayout" name="boolForm">
+         <property name="fieldGrowthPolicy">
+          <enum>QFormLayout::AllNonFixedFieldsGrow</enum>
+         </property>
+         <item row="0" column="0">
+          <widget class="QLabel" name="trueTextLabel">
+           <property name="text">
+            <string>Adevărat</string>
+           </property>
+           <property name="buddy">
+            <cstring>trueText</cstring>
+           </property>
+          </widget>
+         </item>
+         <item row="0" column="1">
+          <widget class="QLineEdit" name="trueText"/>
+         </item>
+         <item row="1" column="0">
+          <widget class="QLabel" name="falseTextLabel">
+           <property name="text">
+            <string>Fals</string>
+           </property>
+           <property name="buddy">
+            <cstring>falseText</cstring>
+           </property>
+          </widget>
+         </item>
+         <item row="1" column="1">
+          <widget class="QLineEdit" name="falseText"/>
+         </item>
+        </layout>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="formatError">
+        <property name="textFormat">
+         <enum>Qt::PlainText</enum>
+        </property>
+        <property name="wordWrap">
+         <bool>true</bool>
+        </property>
+        <property name="textInteractionFlags">
+         <set>Qt::TextSelectableByMouse</set>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <spacer name="formatSpace">
+        <property name="orientation">
+         <enum>Qt::Vertical</enum>
+        </property>
+        <property name="sizeHint" stdset="0">
+         <size>
+          <width>0</width>
+          <height>0</height>
+         </size>
+        </property>
+       </spacer>
+      </item>
+     </layout>
+    </widget>
+    <widget class="QWidget" name="fontTab">
+     <attribute name="title"><string>Font</string></attribute>
+     <layout class="QFormLayout" name="fontLayout">
+      <property name="fieldGrowthPolicy"><enum>QFormLayout::AllNonFixedFieldsGrow</enum></property>
+      <item row="0" column="0"><widget class="QLabel" name="familyLabel">
+       <property name="text"><string>Familie</string></property>
+       <property name="buddy"><cstring>family</cstring></property>
+      </widget></item>
+      <item row="0" column="1"><widget class="QFontComboBox" name="family"></widget></item>
+      <item row="1" column="0"><widget class="QLabel" name="pointsLabel">
+       <property name="text"><string>Dimensiune</string></property>
+       <property name="buddy"><cstring>points</cstring></property>
+      </widget></item>
+      <item row="1" column="1"><widget class="QDoubleSpinBox" name="points">
+       <property name="suffix"><string notr="true"> pt</string></property>
+       <property name="maximum"><double>9999.990000</double></property>
+       <property name="keyboardTracking"><bool>false</bool></property>
+      </widget></item>
+      <item row="2" column="1"><widget class="QCheckBox" name="bold">
+       <property name="text"><string>Aldin</string></property>
+      </widget></item>
+      <item row="3" column="1"><widget class="QCheckBox" name="italic">
+       <property name="text"><string>Cursiv</string></property>
+      </widget></item>
+      <item row="4" column="1"><widget class="QCheckBox" name="underline">
+       <property name="text"><string>Subliniat</string></property>
+      </widget></item>
+     </layout>
+    </widget>
+    <widget class="QWidget" name="alignmentTab">
+     <attribute name="title"><string>Aliniere</string></attribute>
+     <layout class="QFormLayout" name="alignmentLayout">
+      <property name="fieldGrowthPolicy"><enum>QFormLayout::AllNonFixedFieldsGrow</enum></property>
+      <item row="0" column="0"><widget class="QLabel" name="horizontalLabel">
+       <property name="text"><string>Orizontală</string></property>
+       <property name="buddy"><cstring>horizontal</cstring></property>
+      </widget></item>
+      <item row="0" column="1"><widget class="QComboBox" name="horizontal"></widget></item>
+      <item row="1" column="0"><widget class="QLabel" name="verticalLabel">
+       <property name="text"><string>Verticală</string></property>
+       <property name="buddy"><cstring>vertical</cstring></property>
+      </widget></item>
+      <item row="1" column="1"><widget class="QComboBox" name="vertical"></widget></item>
+      <item row="2" column="1"><widget class="QCheckBox" name="wrap">
+       <property name="text"><string>Text pe mai multe rânduri</string></property>
+      </widget></item>
+     </layout>
+    </widget>
+    <widget class="QWidget" name="bordersTab">
+     <attribute name="title"><string>Borduri</string></attribute>
+     <layout class="QFormLayout" name="bordersLayout">
+      <property name="fieldGrowthPolicy"><enum>QFormLayout::AllNonFixedFieldsGrow</enum></property>
+      <item row="0" column="0"><widget class="QLabel" name="leftBorderLabel">
+       <property name="text"><string>Stânga</string></property>
+       <property name="buddy"><cstring>leftBorder</cstring></property>
+      </widget></item>
+      <item row="0" column="1"><widget class="QComboBox" name="leftBorder"></widget></item>
+      <item row="1" column="0"><widget class="QLabel" name="rightBorderLabel">
+       <property name="text"><string>Dreapta</string></property>
+       <property name="buddy"><cstring>rightBorder</cstring></property>
+      </widget></item>
+      <item row="1" column="1"><widget class="QComboBox" name="rightBorder"></widget></item>
+      <item row="2" column="0"><widget class="QLabel" name="topBorderLabel">
+       <property name="text"><string>Sus</string></property>
+       <property name="buddy"><cstring>topBorder</cstring></property>
+      </widget></item>
+      <item row="2" column="1"><widget class="QComboBox" name="topBorder"></widget></item>
+      <item row="3" column="0"><widget class="QLabel" name="bottomBorderLabel">
+       <property name="text"><string>Jos</string></property>
+       <property name="buddy"><cstring>bottomBorder</cstring></property>
+      </widget></item>
+      <item row="3" column="1"><widget class="QComboBox" name="bottomBorder"></widget></item>
+     </layout>
+    </widget>
+    <widget class="QWidget" name="colorsTab">
+     <attribute name="title"><string>Culori</string></attribute>
+     <layout class="QFormLayout" name="colorsLayout">
+      <property name="fieldGrowthPolicy"><enum>QFormLayout::AllNonFixedFieldsGrow</enum></property>
+      <item row="0" column="0"><widget class="QLabel" name="foregroundLabel">
+       <property name="text"><string>Text</string></property>
+       <property name="buddy"><cstring>foreground</cstring></property>
+      </widget></item>
+      <item row="0" column="1"><layout class="QHBoxLayout" name="foregroundLayout">
+       <item><widget class="QPushButton" name="foreground"/></item>
+       <item><widget class="QPushButton" name="foregroundReset">
+        <property name="text"><string>Culoare implicită</string></property>
+       </widget></item>
+      </layout></item>
+      <item row="1" column="0"><widget class="QLabel" name="backgroundLabel">
+       <property name="text"><string>Fundal</string></property>
+       <property name="buddy"><cstring>background</cstring></property>
+      </widget></item>
+      <item row="1" column="1"><layout class="QHBoxLayout" name="backgroundLayout">
+       <item><widget class="QPushButton" name="background"/></item>
+       <item><widget class="QPushButton" name="backgroundReset">
+        <property name="text"><string>Culoare implicită</string></property>
+       </widget></item>
+      </layout></item>
+     </layout>
+    </widget>
+   </widget></item>
+   <item><widget class="QGroupBox" name="sampleBox">
+    <property name="title"><string>Previzualizarea celulei active</string></property>
+    <layout class="QVBoxLayout" name="sampleLayout">
+     <item><widget class="ReportTableView" name="sample">
+      <property name="focusPolicy"><enum>Qt::NoFocus</enum></property>
+      <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+      <property name="selectionMode"><enum>QAbstractItemView::NoSelection</enum></property>
+      <property name="showGrid"><bool>false</bool></property>
+     </widget></item>
+    </layout>
+   </widget></item>
+   <item><widget class="QDialogButtonBox" name="buttons">
+    <property name="standardButtons"><set>QDialogButtonBox::Cancel|QDialogButtonBox::Ok</set></property>
+   </widget></item>
+  </layout>
+ </widget>
+ <customwidgets>
+  <customwidget><class>ReportTableView</class><extends>QTableView</extends><header>reporttable.h</header></customwidget>
+ </customwidgets>
+ <resources/>
+ <connections/>
+</ui>

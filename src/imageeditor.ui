@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>ImageEditor</class>
+ <widget class="QDialog" name="ImageEditor">
+  <property name="windowTitle"><string>Proprietățile imaginii</string></property>
+  <layout class="QVBoxLayout" name="layout">
+   <item><layout class="QFormLayout" name="form">
+    <item row="0" column="0"><widget class="QLabel" name="nameLabel"><property name="text"><string>Identificator</string></property><property name="buddy"><cstring>imageName</cstring></property></widget></item>
+    <item row="0" column="1"><widget class="QLineEdit" name="imageName"/></item>
+    <item row="1" column="0"><widget class="QLabel" name="rowLabel"><property name="text"><string>Rând</string></property><property name="buddy"><cstring>row</cstring></property></widget></item>
+    <item row="1" column="1"><widget class="QSpinBox" name="row"/></item>
+    <item row="2" column="0"><widget class="QLabel" name="columnLabel"><property name="text"><string>Coloană</string></property><property name="buddy"><cstring>column</cstring></property></widget></item>
+    <item row="2" column="1"><widget class="QSpinBox" name="column"/></item>
+    <item row="3" column="0"><widget class="QLabel" name="rowSpanLabel"><property name="text"><string>Înălțime în rânduri</string></property><property name="buddy"><cstring>rowSpan</cstring></property></widget></item>
+    <item row="3" column="1"><widget class="QSpinBox" name="rowSpan"/></item>
+    <item row="4" column="0"><widget class="QLabel" name="colSpanLabel"><property name="text"><string>Lățime în coloane</string></property><property name="buddy"><cstring>colSpan</cstring></property></widget></item>
+    <item row="4" column="1"><widget class="QSpinBox" name="colSpan"/></item>
+   </layout></item>
+   <item><widget class="QLabel" name="hint"><property name="text"><string>Poziția începe de la 0. Imaginile se pot suprapune.</string></property></widget></item>
+   <item><widget class="QLabel" name="error"/></item>
+   <item><widget class="QDialogButtonBox" name="buttons"><property name="standardButtons"><set>QDialogButtonBox::Cancel|QDialogButtonBox::Save</set></property></widget></item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

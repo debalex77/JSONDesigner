@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>ReportSearchBar</class>
+ <widget class="QWidget" name="ReportSearchBar">
+  <layout class="QVBoxLayout" name="searchLayout">
+   <property name="leftMargin"><number>0</number></property>
+   <property name="topMargin"><number>0</number></property>
+   <property name="rightMargin"><number>0</number></property>
+   <property name="bottomMargin"><number>0</number></property>
+   <item><layout class="QHBoxLayout" name="findRow">
+    <item><widget class="QLineEdit" name="searchText">
+     <property name="placeholderText"><string>Caută în raport</string></property>
+     <property name="accessibleName"><string>Caută în raport</string></property>
+     <property name="clearButtonEnabled"><bool>true</bool></property>
+    </widget></item>
+    <item><widget class="QComboBox" name="searchScope">
+     <property name="accessibleName"><string>Tipul conținutului</string></property>
+     <item><property name="text"><string>Toate tipurile</string></property></item>
+     <item><property name="text"><string>Texte</string></property></item>
+     <item><property name="text"><string>Parametri</string></property></item>
+     <item><property name="text"><string>Șabloane</string></property></item>
+    </widget></item>
+    <item><widget class="QCheckBox" name="matchCase"><property name="text"><string>Distinge majusculele</string></property></widget></item>
+    <item><widget class="QToolButton" name="findPrevious">
+     <property name="text"><string notr="true">↑</string></property>
+     <property name="toolTip"><string>Rezultatul anterior (Shift+F3)</string></property>
+    </widget></item>
+    <item><widget class="QToolButton" name="findNext">
+     <property name="text"><string notr="true">↓</string></property>
+     <property name="toolTip"><string>Rezultatul următor (F3)</string></property>
+    </widget></item>
+    <item><widget class="QToolButton" name="closeSearch">
+     <property name="text"><string notr="true">×</string></property>
+     <property name="toolTip"><string>Închide căutarea (Esc)</string></property>
+    </widget></item>
+   </layout></item>
+   <item><widget class="QWidget" name="replaceRow" native="true">
+    <layout class="QHBoxLayout" name="replaceLayout">
+     <property name="leftMargin"><number>0</number></property>
+     <property name="topMargin"><number>0</number></property>
+     <property name="rightMargin"><number>0</number></property>
+     <property name="bottomMargin"><number>0</number></property>
+     <item><widget class="QLineEdit" name="replacementText">
+      <property name="placeholderText"><string>Înlocuiește cu</string></property>
+      <property name="accessibleName"><string>Înlocuiește cu</string></property>
+      <property name="clearButtonEnabled"><bool>true</bool></property>
+     </widget></item>
+     <item><widget class="QPushButton" name="replaceOne"><property name="text"><string>Înlocuiește</string></property></widget></item>
+     <item><widget class="QPushButton" name="replaceAll"><property name="text"><string>Înlocuiește tot</string></property></widget></item>
+    </layout>
+   </widget></item>
+   <item><widget class="QLabel" name="searchStatus">
+    <property name="textFormat"><enum>Qt::RichText</enum></property>
+    <property name="sizePolicy"><sizepolicy hsizetype="Ignored" vsizetype="Preferred"/></property>
+   </widget></item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

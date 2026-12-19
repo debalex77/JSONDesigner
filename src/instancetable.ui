@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>InstanceTable</class>
+ <widget class="QDialog" name="InstanceTable">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>960</width><height>480</height></rect></property>
+  <layout class="QVBoxLayout" name="layout">
+   <item><widget class="QLabel" name="hint"><property name="wordWrap"><bool>true</bool></property><property name="text"><string>Fiecare rând reprezintă o instanță a regiunii. Selectați celula de început și lipiți datele din Excel fără antet. Rândurile lipsă se adaugă automat.</string></property></widget></item>
+   <item><widget class="QTableView" name="grid"/></item>
+   <item><widget class="QLabel" name="status"><property name="wordWrap"><bool>true</bool></property></widget></item>
+   <item><layout class="QHBoxLayout" name="actions">
+    <item><widget class="QPushButton" name="addRow"><property name="text"><string>Adaugă rând</string></property><property name="autoDefault"><bool>false</bool></property></widget></item>
+    <item><widget class="QPushButton" name="removeRow"><property name="text"><string>Elimină rândul curent</string></property><property name="autoDefault"><bool>false</bool></property></widget></item>
+    <item><widget class="QPushButton" name="paste"><property name="text"><string>Lipește</string></property><property name="autoDefault"><bool>false</bool></property></widget></item>
+    <item><spacer name="space"><property name="orientation"><enum>Qt::Horizontal</enum></property></spacer></item>
+    <item><widget class="QPushButton" name="cancel"><property name="text"><string>Renunță</string></property><property name="autoDefault"><bool>false</bool></property></widget></item>
+    <item><widget class="QPushButton" name="apply"><property name="text"><string>Aplică</string></property><property name="autoDefault"><bool>false</bool></property></widget></item>
+   </layout></item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>
