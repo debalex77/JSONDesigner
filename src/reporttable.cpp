@@ -54,6 +54,9 @@ QVariant ReportTableModel::data(const QModelIndex &i, int role) const
     }
 
     case Qt::EditRole:
+        if (m_editPrintCopy)
+            return ReportEngine::evaluate(ReportCell{c}, *m_preview,
+                                          ReportNumberFormat::documentLocale(doc.root));
         return c["text"].toString();
 
     case Qt::UserRole:
@@ -92,6 +95,18 @@ bool ReportTableModel::setData(const QModelIndex &i, const QVariant &value, int 
         i.model() != this ||
         (role != Qt::EditRole && role != Qt::UserRole))
         return false;
+
+    if (m_editPrintCopy) {
+        if (role != Qt::EditRole || value.toString() == data(i, Qt::EditRole).toString())
+            return false;
+
+        // Numai celula editată devine text literal în copia de tipar.
+        doc.setField(i.row(), i.column(), QStringLiteral("text"), value.toString());
+        doc.setField(i.row(), i.column(), QStringLiteral("parameter"), QString());
+        doc.setField(i.row(), i.column(), QStringLiteral("template"), false);
+        emit dataChanged(i, i);
+        return true;
+    }
 
     QString key = role == Qt::EditRole ? "text" : "parameter";
     if (doc.cell(i.row(), i.column()).value(key).toString() == value.toString())
@@ -546,6 +561,26 @@ void ReportTableView::display(ReportDocument d)
     m_baseFont = d.root.value("source").toString() == QLatin1StringView("JSONDesigner")
                      ? QFont(QStringLiteral("Arial"), 10) : QApplication::font(this);
     restore(d, {0, 0});
+}
+
+void ReportTableView::displayPrintCopy(const ReportDocument &document,
+                                      const ReportEngine::Parameters &values,
+                                      const QHash<QString, QImage> &images, const QFont &fallback)
+{
+    display(document);
+    const QScopedValueRollback<bool> guard(loading, true);
+    m_baseFont = fallback;
+    m_previews = images;
+    table.setPrintCopy(values);
+    setZoom(zoom());
+}
+
+void ReportTableView::commitCurrentEdit()
+{
+    if (state() == EditingState) {
+        if (auto *editor = indexWidget(currentIndex()))
+            commitData(editor);
+    }
 }
 
 void ReportTableView::restore(const ReportDocument &d, QPoint position)
@@ -1743,10 +1778,19 @@ void ReportTableView::paintImages()
 
 void ReportTableModel::setPreview(const ReportEngine::Parameters &values)
 {
+    m_editPrintCopy = false;
     m_preview = values;
     if (rowCount() && columnCount())
         emit dataChanged(index(0, 0), index(rowCount() - 1, columnCount() - 1),
                          {Qt::DisplayRole, Qt::ForegroundRole, Qt::ToolTipRole});
+}
+
+void ReportTableModel::setPrintCopy(const ReportEngine::Parameters &values)
+{
+    m_preview = values;
+    m_editPrintCopy = true;
+    if (rowCount() && columnCount())
+        emit dataChanged(index(0, 0), index(rowCount() - 1, columnCount() - 1));
 }
 
 void ReportTableView::copyDisplaySettings(const ReportTableView &source)

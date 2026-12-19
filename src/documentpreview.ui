@@ -6,7 +6,6 @@
   <property name="windowTitle"><string>Vizualizare document</string></property>
   <layout class="QVBoxLayout" name="layout">
    <item><layout class="QHBoxLayout" name="controls">
-    <item><widget class="QLabel" name="dimensions"/></item>
     <item><spacer name="space"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>24</width><height>1</height></size></property></spacer></item>
     <item><widget class="QToolButton" name="zoomOut"><property name="text"><string notr="true">−</string></property><property name="toolTip"><string>Micșorează</string></property></widget></item>
     <item><widget class="QSpinBox" name="previewZoom">
@@ -35,6 +34,10 @@
      <property name="autoDefault"><bool>false</bool></property>
     </widget></item>
     <item><widget class="QPushButton" name="closePreview"><property name="text"><string>Închide</string></property><property name="autoDefault"><bool>false</bool></property></widget></item>
+    <item><widget class="QPushButton" name="editPageLayout">
+     <property name="text"><string>Antet, subsol și centrare…</string></property>
+     <property name="autoDefault"><bool>false</bool></property>
+    </widget></item>
    </layout></item>
    <item><widget class="QWidget" name="navigation">
     <layout class="QHBoxLayout" name="navLayout">
@@ -54,8 +57,12 @@
       <property name="text"><string notr="true">▶</string></property>
       <property name="toolTip"><string>Pagina următoare (Page Down)</string></property>
      </widget></item>
+     <item><widget class="QPushButton" name="editPrintCopy">
+      <property name="text"><string>Editează copia pentru tipar…</string></property>
+      <property name="autoDefault"><bool>false</bool></property>
+     </widget></item>
      <item><spacer name="navSpace"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>1</height></size></property></spacer></item>
-     <item><widget class="QLabel" name="temporary"><property name="text"><string>Doar în previzualizare</string></property></widget></item>
+     <item><widget class="QLabel" name="temporary"><property name="text"><string>Nu se salvează în machetă</string></property></widget></item>
      <item><widget class="QDoubleSpinBox" name="headerHeight">
       <property name="prefix"><string>Antet </string></property>
       <property name="suffix"><string notr="true"> mm</string></property>
@@ -79,6 +86,7 @@
     <property name="wordWrap"><bool>true</bool></property>
    </widget></item>
    <item><widget class="ReportPreviewWidget" name="canvas"/></item>
+   <item alignment="Qt::AlignRight"><widget class="QLabel" name="dimensions"/></item>
   </layout>
  </widget>
  <customwidgets><customwidget><class>ReportPreviewWidget</class><extends>QAbstractScrollArea</extends><header>reportpreviewwidget.h</header></customwidget></customwidgets>

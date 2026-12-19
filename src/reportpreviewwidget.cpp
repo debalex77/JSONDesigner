@@ -1,4 +1,5 @@
 #include "reportpreviewwidget.h"
+#include "pagesettingsdialog.h"
 #include "reporttable.h"
 #include "reportpdf.h"
 #include "reportprint.h"
@@ -7,15 +8,74 @@
 #include <QMessageBox>
 #include "reportunits.h"
 #include "ui_documentpreview.h"
+#include "ui_printcopyeditor.h"
+#include <QHeaderView>
 #include <QPaintEvent>
 #include <QScrollBar>
 #include <QShortcut>
+#include <QSignalBlocker>
+#include <QStyle>
 #include <QTimer>
+#include <functional>
 #include <limits>
 #include <utility>
 
 namespace {
 constexpr int kMargin = 24;
+
+void setupPreviewIcons(const Ui::DocumentPreview &ui)
+{
+    const auto theme = ui.canvas->palette().base().color().lightness() < 128
+                           ? QStringLiteral("dark") : QStringLiteral("light");
+    const auto icon = [&theme](const QString &name, const QString &collection = QStringLiteral("icons")) {
+        return QIcon(QStringLiteral(":/designer/%1/%2/%3.svg").arg(collection, theme, name));
+    };
+    ui.zoomOut->setIcon(icon(QStringLiteral("zoom_out")));
+    ui.zoomIn->setIcon(icon(QStringLiteral("zoom_in")));
+    ui.actualSize->setIcon(icon(QStringLiteral("zoom_reset")));
+    ui.fitPage->setIcon(icon(QStringLiteral("preview_pages")));
+    ui.fitWidth->setIcon(icon(QStringLiteral("fit_width")));
+    ui.printReport->setIcon(icon(QStringLiteral("print")));
+    ui.exportPdf->setIcon(icon(QStringLiteral("export_pdf")));
+    ui.exportXlsx->setIcon(icon(QStringLiteral("export_xlsx")));
+    ui.editPageLayout->setIcon(icon(QStringLiteral("page_settings")));
+    ui.editPrintCopy->setIcon(icon(QStringLiteral("edit"), QStringLiteral("actions")));
+
+    auto *style = ui.canvas->style();
+    ui.closePreview->setIcon(style->standardIcon(QStyle::SP_DialogCloseButton, nullptr, ui.closePreview));
+    ui.previousPage->setIcon(style->standardIcon(QStyle::SP_ArrowBack, nullptr, ui.previousPage));
+    ui.nextPage->setIcon(style->standardIcon(QStyle::SP_ArrowForward, nullptr, ui.nextPage));
+    for (auto *button : {ui.zoomOut, ui.zoomIn, ui.previousPage, ui.nextPage})
+        button->setAccessibleName(button->toolTip());
+}
+
+bool editPrintCopy(QWidget *parent, ReportBook::Sheet &sheet)
+{
+    QDialog dialog(parent);
+    Ui::PrintCopyEditor ui;
+    ui.setupUi(&dialog);
+    auto *view = ui.printCopyTable;
+    view->displayPrintCopy(sheet.document, sheet.parameters, sheet.images, sheet.fallback);
+    for (auto *header : {view->horizontalHeader(), view->verticalHeader()}) {
+        header->setSectionResizeMode(QHeaderView::Fixed);
+        header->setContextMenuPolicy(Qt::NoContextMenu);
+    }
+    view->setEditTriggers(QAbstractItemView::DoubleClicked | QAbstractItemView::EditKeyPressed);
+    QObject::connect(ui.apply, &QPushButton::clicked, &dialog, [&dialog, view] {
+        view->commitCurrentEdit();
+        dialog.accept();
+    });
+    QObject::connect(ui.cancel, &QPushButton::clicked, &dialog, &QDialog::reject);
+    QObject::connect(new QShortcut(QKeySequence::Undo, &dialog), &QShortcut::activated,
+                     &view->history, &QUndoStack::undo);
+    QObject::connect(new QShortcut(QKeySequence::Redo, &dialog), &QShortcut::activated,
+                     &view->history, &QUndoStack::redo);
+    view->setFocus();
+    if (dialog.exec() != QDialog::Accepted || view->history.isClean())
+        return false;
+    sheet.document = view->table.doc;
+    return true;
+}
 }
 
 ReportPreviewWidget::ReportPreviewWidget(QWidget *parent) : QAbstractScrollArea(parent)
@@ -114,16 +174,19 @@ void ReportPreviewWidget::paintEvent(QPaintEvent *event)
 }
 
 void ReportPreviewWidget::showDocument(QWidget *parent, const ReportTableView &view,
-                                       const ReportEngine::Parameters &values)
+                                       const ReportEngine::Parameters &values,
+                                       ReportPreviewPermissions permissions)
 {
-    showDocument(parent, view.table.doc, view.imagePreviews(), values, view.baseFont());
+    showDocument(parent, view.table.doc, view.imagePreviews(), values, view.baseFont(), permissions);
 }
 
 void ReportPreviewWidget::showDocument(QWidget *parent, const ReportDocument &document,
                                        const ReportRenderer::Images &images,
-                                       const ReportEngine::Parameters &values, const QFont &fallback)
+                                       const ReportEngine::Parameters &values, const QFont &fallback,
+                                       ReportPreviewPermissions permissions)
 {
-    showPreview(parent, ReportBook::Sheet{document, {}, images, values, fallback}, false);
+    ReportBook::Sheet sheet{document, {}, images, values, fallback};
+    showPreview(parent, &sheet, false, permissions);
 }
 
 void ReportPreviewWidget::printDocument(QWidget *parent, const ReportTableView &view,
@@ -195,49 +258,72 @@ void ReportPreviewWidget::exportXlsx(QWidget *parent, const ReportDocument &docu
 }
 
 void ReportPreviewWidget::showPages(QWidget *parent, const ReportTableView &view,
-                                    const ReportEngine::Parameters &values)
+                                    const ReportEngine::Parameters &values,
+                                    ReportPreviewPermissions permissions)
 {
-    showPages(parent, view.table.doc, std::nullopt, view.imagePreviews(), values, view.baseFont());
+    showPages(parent, view.table.doc, std::nullopt, view.imagePreviews(), values, view.baseFont(),
+              permissions);
 }
 
 void ReportPreviewWidget::showPages(QWidget *parent, ReportDocument document,
                                     const std::optional<ReportPageSettings> &settings,
                                     const ReportRenderer::Images &images,
-                                    const ReportEngine::Parameters &values, const QFont &fallback)
+                                    const ReportEngine::Parameters &values, const QFont &fallback,
+                                    ReportPreviewPermissions permissions)
 {
-    showPreview(parent, ReportBook::Sheet{std::move(document), settings, images, values, fallback}, true);
+    ReportBook::Sheet sheet{std::move(document), settings, images, values, fallback};
+    showPreview(parent, &sheet, true, permissions);
 }
 
-void ReportPreviewWidget::showPages(QWidget *parent, const ReportBook &book)
+void ReportPreviewWidget::showPages(QWidget *parent, const ReportBook &book,
+                                    ReportPreviewPermissions permissions)
 {
-    showPreview(parent, book, true);
+    showPreview(parent, &book, true, permissions);
 }
 
 void ReportPreviewWidget::showPreview(QWidget *parent,
-                                      const std::variant<ReportBook::Sheet, ReportBook> &source,
-                                      bool paged)
+                                      std::variant<ReportBook::Sheet *, const ReportBook *> source,
+                                      bool paged, ReportPreviewPermissions permissions)
 {
-    const auto *sheet = std::get_if<ReportBook::Sheet>(&source);
+    const auto *sheetSource = std::get_if<ReportBook::Sheet *>(&source);
+    auto *sheet = sheetSource ? *sheetSource : nullptr;
     if (sheet && (!sheet->document.rows || !sheet->document.columns()))
         return;
     QDialog dialog(parent);
     Ui::DocumentPreview ui;
     ui.setupUi(&dialog);
+    setupPreviewIcons(ui);
     auto *canvas = ui.canvas;
-    if (sheet)
+    const auto rebuildRenderer = [canvas, sheet] {
         canvas->m_renderer.emplace(sheet->document, sheet->parameters, sheet->images, sheet->fallback);
+    };
+    if (sheet)
+        rebuildRenderer();
     else
-        canvas->setBook(std::get<ReportBook>(source));
-    ui.printReport->setVisible(paged);
-    ui.exportPdf->setVisible(paged);
-    ui.exportXlsx->setVisible(sheet);
-    if (sheet) {
+        canvas->setBook(*std::get<const ReportBook *>(source));
+    const bool canExportXlsx = sheet && permissions.exportXlsx;
+    const bool canEditCopy = sheet && permissions.editPrintCopy;
+    ui.exportPdf->setVisible(permissions.exportPdf);
+    ui.exportPdf->setEnabled(permissions.exportPdf);
+    ui.exportXlsx->setVisible(canExportXlsx);
+    ui.exportXlsx->setEnabled(canExportXlsx);
+    ui.editPrintCopy->setVisible(canEditCopy);
+    ui.editPrintCopy->setEnabled(canEditCopy);
+    if (canExportXlsx) {
         connect(ui.exportXlsx, &QPushButton::clicked, &dialog, [&dialog, sheet] {
             exportXlsx(&dialog, sheet->document, sheet->parameters, sheet->fallback, sheet->images);
         });
-        ui.pageError->setText(canvas->m_renderer->formatWarning());
     }
-    ui.navigation->setVisible(paged);
+    if (sheet)
+        ui.pageError->setText(canvas->m_renderer->formatWarning());
+    ui.previousPage->setVisible(paged);
+    ui.pageNumber->setVisible(paged);
+    ui.pageCount->setVisible(paged);
+    ui.nextPage->setVisible(paged);
+    ui.editPageLayout->setVisible(sheet);
+    ui.temporary->setVisible(sheet);
+    ui.headerHeight->hide();
+    ui.footerHeight->hide();
     ui.fitPage->setVisible(paged);
     ui.pageError->setVisible(!ui.pageError->text().isEmpty());
     const auto updateDimensions = [&ui, canvas, locale = dialog.locale()] {
@@ -245,7 +331,13 @@ void ReportPreviewWidget::showPreview(QWidget *parent,
         ui.dimensions->setText(QStringLiteral("%1 × %2 mm").arg(locale.toString(mm.width(), 'f', 2),
                                                                locale.toString(mm.height(), 'f', 2)));
     };
+    ReportPageSettings settings;
+    std::function<void()> refreshCopy;
     QObject scope;
+    ui.printReport->setShortcut(QKeySequence::Print);
+    if (sheet)
+        settings = sheet->settings.value_or(
+            ReportPageSettings::fromJson(sheet->document.root.value("page").toObject()));
     if (paged) {
         dialog.setWindowTitle(tr("Previzualizare pe pagini"));
         ui.previewZoom->setMinimum(1);
@@ -255,55 +347,67 @@ void ReportPreviewWidget::showPreview(QWidget *parent,
             ui.nextPage->setEnabled(canvas->pageIndex() + 1 < canvas->pageCount());
             updateDimensions();
         };
-        const auto refreshPages = [&ui, canvas, navigate] {
+        const auto refreshPages = [&ui, canvas, navigate, canExportPdf = permissions.exportPdf] {
             const int count = canvas->pageCount();
             const auto &error = canvas->m_book->error();
             ui.pageError->setText(error.isEmpty() ? canvas->m_book->formatWarning() : error);
             ui.pageError->setVisible(!ui.pageError->text().isEmpty());
             ui.printReport->setEnabled(count > 0);
-            ui.exportPdf->setEnabled(count > 0);
+            ui.exportPdf->setEnabled(canExportPdf && count > 0);
             ui.pageNumber->setEnabled(count > 0);
             ui.pageNumber->setMaximum(qMax(1, count));
             ui.pageCount->setText(tr("din %1").arg(count));
             navigate();
         };
-        ui.printReport->setShortcut(QKeySequence::Print);
         connect(ui.printReport, &QPushButton::clicked, &scope, [&dialog, canvas] {
             ReportPrint::showDialog(&dialog, *canvas->m_book, canvas->pageIndex() + 1);
         });
-        connect(ui.exportPdf, &QPushButton::clicked, &scope, [&dialog, canvas] {
-            savePdf(&dialog, *canvas->m_book);
-        });
+        if (permissions.exportPdf) {
+            connect(ui.exportPdf, &QPushButton::clicked, &scope, [&dialog, canvas] {
+                savePdf(&dialog, *canvas->m_book);
+            });
+        }
         if (sheet) {
-            const auto page = sheet->document.root.value("page").toObject();
-            const auto settings = sheet->settings.value_or(ReportPageSettings::fromJson(page));
-            canvas->m_singleSheetPaper = settings.orientedSize();
-            ui.headerHeight->setVisible(settings.header.enabled);
-            ui.footerHeight->setVisible(settings.footer.enabled);
-            ui.temporary->setVisible(settings.header.enabled || settings.footer.enabled);
-            ui.headerHeight->setValue(settings.header.height);
-            ui.footerHeight->setValue(settings.footer.height);
-            const auto recalculate = [&ui, canvas, sheet, settings, refreshPages,
-                                      initialHeader = ui.headerHeight->value(),
-                                      initialFooter = ui.footerHeight->value(),
+            const auto recalculate = [canvas, sheet, &settings, refreshPages,
                                       timestamp = QDateTime::currentDateTime()] {
-                auto adjusted = settings;
-                if (adjusted.header.enabled && ui.headerHeight->value() != initialHeader)
-                    adjusted.header.height = ui.headerHeight->value();
-                if (adjusted.footer.enabled && ui.footerHeight->value() != initialFooter)
-                    adjusted.footer.height = ui.footerHeight->value();
+                canvas->m_singleSheetPaper = settings.orientedSize();
                 const ReportPagination plan(sheet->document, *canvas->m_renderer,
-                                            sheet->parameters, timestamp, adjusted);
+                                            sheet->parameters, timestamp, settings);
                 canvas->m_book.emplace(*canvas->m_renderer, plan);
                 refreshPages();
             };
+            refreshCopy = recalculate;
+            const auto updateBandControls = [&ui, &settings] {
+                const QSignalBlocker headerBlocker(ui.headerHeight);
+                const QSignalBlocker footerBlocker(ui.footerHeight);
+                ui.headerHeight->setValue(settings.header.height);
+                ui.footerHeight->setValue(settings.footer.height);
+                ui.headerHeight->setVisible(settings.header.enabled);
+                ui.footerHeight->setVisible(settings.footer.enabled);
+            };
+            updateBandControls();
             recalculate();
-            connect(ui.headerHeight, &QDoubleSpinBox::valueChanged, &scope, recalculate);
-            connect(ui.footerHeight, &QDoubleSpinBox::valueChanged, &scope, recalculate);
+            connect(ui.headerHeight, &QDoubleSpinBox::valueChanged, &scope,
+                    [&settings, recalculate](double height) {
+                        settings.header.height = height;
+                        recalculate();
+                    });
+            connect(ui.footerHeight, &QDoubleSpinBox::valueChanged, &scope,
+                    [&settings, recalculate](double height) {
+                        settings.footer.height = height;
+                        recalculate();
+                    });
+            connect(ui.editPageLayout, &QPushButton::clicked, &scope,
+                    [&dialog, canvas, sheet, &settings, updateBandControls, recalculate] {
+                        const auto fonts = sheet->document.root.value("fonts").toArray();
+                        if (const auto edited = PageSettingsDialog::edit(
+                                &dialog, settings, fonts, canvas->m_renderer->sizeMm().width())) {
+                            settings = *edited;
+                            updateBandControls();
+                            recalculate();
+                        }
+                    });
         } else {
-            ui.headerHeight->hide();
-            ui.footerHeight->hide();
-            ui.temporary->hide();
             refreshPages();
         }
         connect(ui.pageNumber, &QSpinBox::valueChanged, &scope, navigate);
@@ -324,6 +428,48 @@ void ReportPreviewWidget::showPreview(QWidget *parent,
             }
         });
         QTimer::singleShot(0, ui.fitPage, &QPushButton::click);
+    } else if (sheet) {
+        refreshCopy = [&ui, canvas, updateDimensions] {
+            ui.pageError->setText(canvas->m_renderer->formatWarning());
+            ui.pageError->setVisible(!ui.pageError->text().isEmpty());
+            canvas->updateRanges();
+            updateDimensions();
+        };
+        const auto bookForOutput = [canvas, sheet, &settings] {
+            const auto &renderer = *canvas->m_renderer;
+            const ReportPagination plan(sheet->document, renderer, sheet->parameters,
+                                        QDateTime::currentDateTime(), settings);
+            return ReportBook(renderer, plan);
+        };
+        if (permissions.exportPdf) {
+            connect(ui.exportPdf, &QPushButton::clicked, &scope, [&dialog, bookForOutput] {
+                savePdf(&dialog, bookForOutput());
+            });
+        }
+        connect(ui.printReport, &QPushButton::clicked, &scope, [&dialog, bookForOutput] {
+            ReportPrint::showDialog(&dialog, bookForOutput());
+        });
+        connect(ui.editPageLayout, &QPushButton::clicked, &scope,
+                [&dialog, canvas, sheet, &settings, rebuildRenderer, refreshCopy, permissions] {
+                    const auto fonts = sheet->document.root.value("fonts").toArray();
+                    if (const auto edited = PageSettingsDialog::edit(
+                            &dialog, settings, fonts, canvas->m_renderer->sizeMm().width())) {
+                        sheet->settings = *edited;
+                        showPreview(&dialog, sheet, true, permissions);
+                        settings = *sheet->settings;
+                        rebuildRenderer();
+                        refreshCopy();
+                    }
+                });
+    }
+    if (canEditCopy) {
+        connect(ui.editPrintCopy, &QPushButton::clicked, &scope,
+                [&dialog, sheet, rebuildRenderer, refreshCopy] {
+                    if (editPrintCopy(&dialog, *sheet)) {
+                        rebuildRenderer();
+                        refreshCopy();
+                    }
+                });
     }
     canvas->updateRanges();
     updateDimensions();
@@ -344,4 +490,6 @@ void ReportPreviewWidget::showPreview(QWidget *parent,
     connect(minus, &QShortcut::activated, zoom, &QSpinBox::stepDown);
     canvas->setFocus();
     dialog.exec();
+    if (sheet)
+        sheet->settings = settings;
 }

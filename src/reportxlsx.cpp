@@ -382,7 +382,7 @@ QString writeSheet(QByteArray &data, Styles &styles, const ReportDocument &docum
     xml.writeStartElement("sheetViews");
     xml.writeEmptyElement("sheetView");
     xml.writeAttribute("workbookViewId", "0");
-    xml.writeAttribute("showGridLines", "0");
+    xml.writeAttribute("showGridLines", "1");
     xml.writeEndElement();
     xml.writeStartElement("cols");
     int column = 0;

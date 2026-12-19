@@ -4,7 +4,7 @@ target_include_directories(JSONDesignerCore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_features(JSONDesignerCore PUBLIC cxx_std_20)
 target_link_libraries(JSONDesignerCore PUBLIC Qt6::Core Qt6::Gui)
 
-add_library(JSONDesignerWidgets STATIC reportvalidation.ui parameterinput.h parameterinput.cpp reportprint.h reportprint.cpp reportpreviewwidget.h reportpreviewwidget.cpp documentpreview.ui pagebandeditor.ui pagesettingsdialog.ui pagesettingsdialog.cpp reportruler.h reportruler.cpp cellformatdialog.h cellformatdialog.cpp cellnumberformat.cpp cellformatdialog.ui
+add_library(JSONDesignerWidgets STATIC reportvalidation.ui parameterinput.h parameterinput.cpp reportprint.h reportprint.cpp reportpreviewwidget.h reportpreviewwidget.cpp documentpreview.ui printcopyeditor.ui pagebandeditor.ui pagesettingsdialog.ui pagesettingsdialog.cpp reportruler.h reportruler.cpp cellformatdialog.h cellformatdialog.cpp cellnumberformat.cpp cellformatdialog.ui
     reportsearchbar.h reportsearchbar.cpp reportsearchbar.ui reportheaderview.h reportheaderview.cpp preferences.cpp tsv.cpp tsv.h instancetable.cpp instancetable.h instancetable.ui generationdialog.cpp generationdialog.ui parameterpreview.ui imageeditor.ui areaeditor.ui newreport.ui jsondesigner.ui jsondesigner.cpp jsondesigner.h reporttable.cpp reporttable.h)
 target_link_libraries(JSONDesignerWidgets PUBLIC JSONDesignerCore Qt6::Widgets Qt6::PrintSupport)
 
@@ -64,6 +64,7 @@ designer_icons(borders "${CMAKE_CURRENT_SOURCE_DIR}/../other_source/JSONDesigner
 qt6_add_resources(JSONDesignerWidgets designer_styles PREFIX "/designer" FILES buttons.qss)
 qt6_add_resources(JSONDesignerWidgets border_outline PREFIX "/designer"
     FILES icons/light/print.svg icons/dark/print.svg icons/light/export_pdf.svg icons/dark/export_pdf.svg icons/light/preview_pages.svg icons/dark/preview_pages.svg
+    icons/light/export_xlsx.svg icons/dark/export_xlsx.svg icons/light/fit_width.svg icons/dark/fit_width.svg
     icons/light/view_document.svg icons/dark/view_document.svg
     icons/light/page_settings.svg icons/dark/page_settings.svg
     icons/light/format_painter.svg icons/dark/format_painter.svg

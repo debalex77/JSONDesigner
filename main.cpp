@@ -2,6 +2,7 @@
 #include "reportdocument.h"
 #include <QApplication>
 #include <QFile>
+#include <QIcon>
 #include <QJsonDocument>
 #include <QSettings>
 #include <QTemporaryDir>
@@ -87,6 +88,7 @@ int main(int argc, char **argv)
 
     QApplication app(argc, argv);
     QCoreApplication::setApplicationName(QStringLiteral("JSONDesigner"));
+    QApplication::setWindowIcon(QIcon(QStringLiteral(":/branding/jsondesigner.svg")));
     QSettings settings("JSONDesigner", "JSONDesigner");
 
     JSONDesigner window;

@@ -171,6 +171,7 @@ class ReportTest : public QObject {
         }
         QCOMPARE(parts.size(), 10);
         const auto sheet = parts.value("xl/worksheets/sheet1.xml");
+        QVERIFY(sheet.contains("showGridLines=\"1\""));
         QVERIFY(sheet.contains("ref=\"A1:B1\""));
         QVERIFY(sheet.contains(QStringLiteral(" =1+1 • Șablon &amp; &lt;text&gt; _x005f_x000A_ ").toUtf8()));
         QVERIFY(sheet.contains("<v>37.5</v>"));
@@ -567,6 +568,132 @@ class ReportTest : public QObject {
         QCOMPARE(view->history.index(), history);
     }
 
+    void pageLayoutFromDocumentView() {
+        JSONDesigner window;
+        window.open(reference);
+        auto *view = window.findChild<ReportTableView *>("view");
+        QVERIFY(view);
+        const auto original = view->table.doc.json();
+        const int history = view->history.index();
+        auto *action = window.findChild<QAction *>("viewDocument");
+        QVERIFY(action);
+        bool verified = false;
+        QTimer::singleShot(0, &window, [&verified] {
+            auto *documentView = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+            QVERIFY(documentView);
+            QTimer::singleShot(3000, documentView, &QDialog::reject);
+            auto *edit = documentView->findChild<QPushButton *>("editPageLayout");
+            QVERIFY(edit && edit->isVisible());
+            QVERIFY(!documentView->findChild<QSpinBox *>("pageNumber")->isVisible());
+            QTimer::singleShot(0, documentView, [documentView, &verified] {
+                auto *layout = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+                QVERIFY(layout && layout != documentView);
+                QTimer::singleShot(2000, layout, &QDialog::reject);
+                auto *header = layout->findChild<QWidget *>("headerTab");
+                auto *footer = layout->findChild<QWidget *>("footerTab");
+                QVERIFY(header && footer);
+                header->findChild<QCheckBox *>("enabledBox")->setChecked(true);
+                header->findChild<QLineEdit *>("leftText")->setText("Antet temporar");
+                footer->findChild<QCheckBox *>("enabledBox")->setChecked(true);
+                layout->findChild<QCheckBox *>("centerHorizontally")->setChecked(true);
+                layout->findChild<QCheckBox *>("centerVertically")->setChecked(true);
+                QTimer::singleShot(0, documentView, [documentView, &verified] {
+                    auto *pages = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+                    QVERIFY(pages && pages != documentView);
+                    QTimer::singleShot(1500, pages, &QDialog::reject);
+                    QVERIFY(pages->findChild<QSpinBox *>("pageNumber")->isVisible());
+                    QVERIFY(pages->findChild<QDoubleSpinBox *>("headerHeight")->isVisible());
+                    QVERIFY(pages->findChild<QDoubleSpinBox *>("footerHeight")->isVisible());
+                    QVERIFY(pages->findChild<QPushButton *>("exportPdf")->isEnabled());
+                    QTimer::singleShot(0, pages, [pages, &verified] {
+                        auto *reopened = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+                        QVERIFY(reopened && reopened != pages);
+                        QTimer::singleShot(1000, reopened, &QDialog::reject);
+                        auto *headerTab = reopened->findChild<QWidget *>("headerTab");
+                        QVERIFY(headerTab);
+                        QCOMPARE(headerTab->findChild<QLineEdit *>("leftText")->text(),
+                                 QStringLiteral("Antet temporar"));
+                        QVERIFY(reopened->findChild<QCheckBox *>("centerHorizontally")->isChecked());
+                        QVERIFY(reopened->findChild<QCheckBox *>("centerVertically")->isChecked());
+                        verified = true;
+                        reopened->reject();
+                    });
+                    pages->findChild<QPushButton *>("editPageLayout")->click();
+                    pages->accept();
+                });
+                auto *apply = layout->findChild<QDialogButtonBox *>("buttons")->button(QDialogButtonBox::Ok);
+                QVERIFY(apply->isEnabled());
+                apply->click();
+            });
+            edit->click();
+            documentView->accept();
+        });
+        action->trigger();
+        QVERIFY(verified);
+        QCOMPARE(view->table.doc.json(), original);
+        QCOMPARE(view->history.index(), history);
+    }
+
+    void previewPermissions() {
+        const auto document = ReportDocument::create(2, 2, 10, 20);
+        const auto verifyButton = [](QDialog *dialog, const char *name, bool allowed) {
+            const auto *button = dialog->findChild<QPushButton *>(name);
+            QVERIFY(button);
+            QCOMPARE(button->isVisible(), allowed);
+            QCOMPARE(button->isEnabled(), allowed);
+        };
+        const auto verify = [verifyButton](QDialog *dialog, ReportPreviewPermissions permissions) {
+            verifyButton(dialog, "editPrintCopy", permissions.editPrintCopy);
+            verifyButton(dialog, "exportPdf", permissions.exportPdf);
+            verifyButton(dialog, "exportXlsx", permissions.exportXlsx);
+            verifyButton(dialog, "printReport", true);
+        };
+        QWidget host;
+        for (const auto permissions : {ReportPreviewPermissions{true, false, false},
+                                       ReportPreviewPermissions{false, true, false},
+                                       ReportPreviewPermissions{false, false, true}}) {
+            bool visited = false;
+            QTimer::singleShot(0, &host, [verify, permissions, &visited] {
+                auto *preview = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+                QVERIFY(preview);
+                QTimer::singleShot(2000, preview, &QDialog::reject);
+                verify(preview, permissions);
+                visited = true;
+                preview->accept();
+            });
+            ReportPreviewWidget::showDocument(&host, document, {}, {}, QFont(), permissions);
+            QVERIFY(visited);
+        }
+
+        const ReportPreviewPermissions denied{false, false, false};
+        bool visitedPages = false;
+        QTimer::singleShot(0, &host, [verify, denied, &visitedPages] {
+            auto *preview = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+            QVERIFY(preview);
+            QTimer::singleShot(2500, preview, &QDialog::reject);
+            verify(preview, denied);
+            QTimer::singleShot(0, preview, [preview, verify, denied, &visitedPages] {
+                auto *layout = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+                QVERIFY(layout && layout != preview);
+                QTimer::singleShot(1500, layout, &QDialog::reject);
+                QTimer::singleShot(0, preview, [preview, verify, denied, &visitedPages] {
+                    auto *pages = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+                    QVERIFY(pages && pages != preview);
+                    QTimer::singleShot(1000, pages, &QDialog::reject);
+                    QVERIFY(pages->findChild<QSpinBox *>("pageNumber")->isVisible());
+                    verify(pages, denied);
+                    visitedPages = true;
+                    pages->accept();
+                });
+                layout->findChild<QDialogButtonBox *>("buttons")->button(QDialogButtonBox::Ok)->click();
+            });
+            preview->findChild<QPushButton *>("editPageLayout")->click();
+            preview->accept();
+        });
+        ReportPreviewWidget::showDocument(&host, document, {}, {}, QFont(), denied);
+        QVERIFY(visitedPages);
+    }
+
     void paginationRows() {
         auto doc = ReportDocument::create(9, 2, 10, 20);
         ReportPageSettings settings;
@@ -895,9 +1022,45 @@ class ReportTest : public QObject {
             auto *zoom = dialog->findChild<QSpinBox *>("previewZoom");
             QVERIFY(canvas && zoom);
             QVERIFY(!dialog->findChild<QTableView *>());
+            for (const auto *name : {"zoomOut", "zoomIn", "actualSize", "fitWidth", "printReport",
+                                     "exportPdf", "exportXlsx", "closePreview", "editPageLayout",
+                                     "editPrintCopy"}) {
+                const auto *button = dialog->findChild<QAbstractButton *>(name);
+                QVERIFY2(button && button->isVisible() && !button->icon().pixmap(16, 16).isNull(), name);
+            }
             QCOMPARE(canvas->documentSize().width(), 180.0);
             QCOMPARE(canvas->zoom(), 100);
             verifyCanvas(canvas, ReportRenderer(view->table.doc, {{"Number", "01234"}},
+                                                view->imagePreviews(), view->baseFont()));
+            auto *editCopy = dialog->findChild<QPushButton *>("editPrintCopy");
+            QVERIFY(editCopy && editCopy->isVisible());
+            const QString correction = QStringLiteral("Copie [Number]");
+            const auto editCell = [&correction](bool apply) {
+                auto *editor = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+                QVERIFY(editor);
+                QTimer::singleShot(1500, editor, &QDialog::reject);
+                auto *grid = editor->findChild<ReportTableView *>("printCopyTable");
+                QVERIFY(grid);
+                const auto index = grid->table.index(5, 7);
+                grid->setCurrentIndex(index);
+                QTest::keyClick(grid, Qt::Key_F2);
+                auto *text = grid->findChild<QPlainTextEdit *>();
+                QVERIFY(text && text->isVisible());
+                QVERIFY(text->toPlainText().contains(QStringLiteral("01234")));
+                text->setPlainText(correction);
+                QTest::mouseClick(editor->findChild<QPushButton *>(apply ? "apply" : "cancel"),
+                                  Qt::LeftButton);
+            };
+            QTimer::singleShot(0, dialog, [&editCell] { editCell(false); });
+            editCopy->click();
+            verifyCanvas(canvas, ReportRenderer(view->table.doc, {{"Number", "01234"}},
+                                                view->imagePreviews(), view->baseFont()));
+            QTimer::singleShot(0, dialog, [&editCell] { editCell(true); });
+            editCopy->click();
+            auto editedDocument = view->table.doc;
+            editedDocument.setField(5, 7, "text", correction);
+            editedDocument.setField(5, 7, "template", false);
+            verifyCanvas(canvas, ReportRenderer(editedDocument, {{"Number", "01234"}},
                                                 view->imagePreviews(), view->baseFont()));
             zoom->setValue(25);
             QCOMPARE(canvas->zoom(), 25);
@@ -910,6 +1073,24 @@ class ReportTest : public QObject {
             dialog->findChild<QPushButton *>("fitWidth")->click();
             QVERIFY(canvas->zoom() >= 25 && canvas->zoom() <= 400);
             QCOMPARE(view->zoom(), 100);
+            auto *exportButton = dialog->findChild<QPushButton *>("exportPdf");
+            QVERIFY(exportButton && exportButton->isVisible() && exportButton->isEnabled());
+            QTemporaryDir output;
+            QVERIFY(output.isValid());
+            const auto path = output.filePath("document.pdf");
+            QTimer::singleShot(0, dialog, [path] {
+                auto *chooser = qobject_cast<QFileDialog *>(QApplication::activeModalWidget());
+                QVERIFY(chooser);
+                QTimer::singleShot(1500, chooser, &QDialog::reject);
+                auto *name = chooser->findChild<QLineEdit *>("fileNameEdit");
+                QVERIFY(name);
+                name->setText(path);
+                static_cast<QDialog *>(chooser)->accept();
+            });
+            exportButton->click();
+            QFile pdf(path);
+            QVERIFY(pdf.open(QIODevice::ReadOnly));
+            QVERIFY(pdf.read(5) == "%PDF-");
             visited = true;
             QTest::keyClick(dialog, Qt::Key_Escape);
         });

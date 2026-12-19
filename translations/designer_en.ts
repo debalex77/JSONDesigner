@@ -370,8 +370,16 @@
         <translation>Next page (Page Down)</translation>
     </message>
     <message>
-        <source>Doar în previzualizare</source>
-        <translation>Preview only</translation>
+        <source>Antet, subsol și centrare…</source>
+        <translation>Header, footer and centering…</translation>
+    </message>
+    <message>
+        <source>Editează copia pentru tipar…</source>
+        <translation>Edit print copy…</translation>
+    </message>
+    <message>
+        <source>Nu se salvează în machetă</source>
+        <translation>Not saved to the template</translation>
     </message>
     <message>
         <source>Antet </source>
@@ -2078,6 +2086,25 @@ Span %3 × %4</translation>
     <message>
         <source>Nu s-a putut finaliza arhiva Excel.</source>
         <translation>Could not finish writing the Excel archive.</translation>
+    </message>
+</context>
+<context>
+    <name>PrintCopyEditor</name>
+    <message>
+        <source>Editarea copiei pentru tipar</source>
+        <translation>Edit print copy</translation>
+    </message>
+    <message>
+        <source>Editează o celulă cu dublu clic sau F2. Modificările se aplică doar acestei copii.</source>
+        <translation>Double-click a cell or press F2 to edit it. Changes apply only to this copy.</translation>
+    </message>
+    <message>
+        <source>Aplică</source>
+        <translation>Apply</translation>
+    </message>
+    <message>
+        <source>Renunță</source>
+        <translation>Cancel</translation>
     </message>
 </context>
 </TS>

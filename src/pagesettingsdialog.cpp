@@ -1,5 +1,5 @@
 #include "jsondesigner.h"
-#include "reportpagesettings.h"
+#include "pagesettingsdialog.h"
 #include "ui_jsondesigner.h"
 #include "ui_pagesettingsdialog.h"
 #include <QPushButton>
@@ -109,14 +109,14 @@ public:
                                    tab->font());
             m_ui.bandFont->setEnabled(false);
         }
-        m_ui.bandFont->setCurrentIndex(band.font);
+        m_ui.bandFont->setCurrentIndex(m_noFonts ? 0 : band.font);
     }
 
     ReportPageBand read() const
     {
         ReportPageBand band{m_ui.enabledBox->isChecked(), m_ui.bandHeight->value(),
                             m_ui.leftText->text(), m_ui.centerText->text(), m_ui.rightText->text(),
-                            m_ui.bandFont->currentIndex()};
+                            m_noFonts ? m_initial.font : m_ui.bandFont->currentIndex()};
         if (band != m_initial && m_noFonts)
             band.font = -1;
         return band;
@@ -150,14 +150,24 @@ void JSONDesigner::editPageSettings()
 {
     auto *view = m_ui->view;
     view->setFocus();
-    QDialog dialog(this);
+    const auto &root = view->table.doc.root;
+    const auto page = ReportPageSettings::fromJson(root.value("page").toObject());
+    if (const auto settings = PageSettingsDialog::edit(this, page, root.value("fonts").toArray(),
+                                                       view->documentWidth()))
+        view->setPageSettings(*settings);
+}
+
+std::optional<ReportPageSettings> PageSettingsDialog::edit(QWidget *parent,
+                                                         const ReportPageSettings &page,
+                                                         const QJsonArray &fonts,
+                                                         double documentWidth)
+{
+    QDialog dialog(parent);
     Ui::PageSettingsDialog ui;
     ui.setupUi(&dialog);
     auto *apply = ui.buttons->button(QDialogButtonBox::Ok);
-    apply->setText(tr("Aplică"));
-    ui.buttons->button(QDialogButtonBox::Cancel)->setText(tr("Renunță"));
-    const auto page = ReportPageSettings::fromJson(view->table.doc.root.value("page").toObject());
-    const auto fonts = view->table.doc.root.value("fonts").toArray();
+    apply->setText(JSONDesigner::tr("Aplică"));
+    ui.buttons->button(QDialogButtonBox::Cancel)->setText(JSONDesigner::tr("Renunță"));
     BandEditor header(ui.headerTab, page.header, fonts, false);
     BandEditor footer(ui.footerTab, page.footer, fonts, true);
     const int custom = ui.paperSize->count() - 1;
@@ -192,7 +202,7 @@ void JSONDesigner::editPageSettings()
         settings.footer = footer.read();
         return settings;
     };
-    const auto update = [this, &ui, &read, apply, view, &header, &footer] {
+    const auto update = [&ui, &read, apply, documentWidth, &header, &footer] {
         const auto settings = read();
         ui.fitToWidth->setDisabled(settings.fitToPage);
         ui.scale->setDisabled(settings.fitToWidth || settings.fitToPage);
@@ -201,22 +211,19 @@ void JSONDesigner::editPageSettings()
         footer.preview(settings.footer, size.width());
         apply->setEnabled(!size.isEmpty() && settings.bodyHeight() > 0);
         if (size.isEmpty()) {
-            ui.summary->setText(tr("Reduceți marginile pentru a lăsa o suprafață imprimabilă."));
+            ui.summary->setText(JSONDesigner::tr("Reduceți marginile pentru a lăsa o suprafață imprimabilă."));
             return;
         }
         if (settings.bodyHeight() <= 0) {
-            ui.summary->setText(tr("Reduceți înălțimea antetului sau a subsolului pentru a lăsa loc tabelului."));
+            ui.summary->setText(JSONDesigner::tr("Reduceți înălțimea antetului sau a subsolului pentru a lăsa loc tabelului."));
             return;
         }
         const auto locale = ui.summary->locale();
-        ui.summary->setText(tr("Spațiu pentru tabel: %1 × %2 mm. Limita în machetă: %3 mm.")
+        ui.summary->setText(JSONDesigner::tr("Spațiu pentru tabel: %1 × %2 mm. Limita în machetă: %3 mm.")
                                 .arg(locale.toString(size.width(), 'f', 2),
                                      locale.toString(settings.bodyHeight(), 'f', 2),
-                                     locale.toString(settings.widthLimit(view->documentWidth()), 'f', 2)));
+                                     locale.toString(settings.widthLimit(documentWidth), 'f', 2)));
     };
-    QObject scope;
-    header.connectChanges(&scope, update);
-    footer.connectChanges(&scope, update);
     const auto setFormat = [&ui, &update, custom] {
         const bool manual = ui.paperSize->currentIndex() == custom;
         ui.paperWidth->setEnabled(manual);
@@ -229,8 +236,11 @@ void JSONDesigner::editPageSettings()
         }
         update();
     };
-    connect(ui.paperSize, &QComboBox::currentIndexChanged, &dialog, setFormat);
-    connect(ui.orientation, &QComboBox::currentIndexChanged, &dialog, [&ui, &setFormat, custom] {
+    QObject scope;
+    header.connectChanges(&scope, update);
+    footer.connectChanges(&scope, update);
+    QObject::connect(ui.paperSize, &QComboBox::currentIndexChanged, &scope, setFormat);
+    QObject::connect(ui.orientation, &QComboBox::currentIndexChanged, &scope, [&ui, &setFormat, custom] {
         if (ui.paperSize->currentIndex() == custom) {
             const double width = ui.paperWidth->value();
             ui.paperWidth->setValue(ui.paperHeight->value());
@@ -239,12 +249,13 @@ void JSONDesigner::editPageSettings()
         setFormat();
     });
     for (auto *field : {ui.paperWidth, ui.paperHeight, ui.left, ui.right, ui.top, ui.bottom, ui.scale})
-        connect(field, &QDoubleSpinBox::valueChanged, &dialog, update);
-    connect(ui.fitToWidth, &QCheckBox::toggled, &dialog, update);
-    connect(ui.fitToPage, &QCheckBox::toggled, &dialog, update);
-    connect(ui.buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
-    connect(ui.buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+        QObject::connect(field, &QDoubleSpinBox::valueChanged, &scope, update);
+    QObject::connect(ui.fitToWidth, &QCheckBox::toggled, &scope, update);
+    QObject::connect(ui.fitToPage, &QCheckBox::toggled, &scope, update);
+    QObject::connect(ui.buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+    QObject::connect(ui.buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
     setFormat();
     if (dialog.exec() == QDialog::Accepted)
-        view->setPageSettings(read());
+        return read();
+    return std::nullopt;
 }

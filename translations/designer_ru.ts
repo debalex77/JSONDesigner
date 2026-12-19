@@ -370,8 +370,16 @@
         <translation>Следующая страница (Page Down)</translation>
     </message>
     <message>
-        <source>Doar în previzualizare</source>
-        <translation>Только для просмотра</translation>
+        <source>Antet, subsol și centrare…</source>
+        <translation>Колонтитулы и центрирование…</translation>
+    </message>
+    <message>
+        <source>Editează copia pentru tipar…</source>
+        <translation>Редактировать копию для печати…</translation>
+    </message>
+    <message>
+        <source>Nu se salvează în machetă</source>
+        <translation>Не сохраняется в макете</translation>
     </message>
     <message>
         <source>Antet </source>
@@ -2078,6 +2086,25 @@ Extindere %3 × %4</source>
     <message>
         <source>Nu s-a putut finaliza arhiva Excel.</source>
         <translation>Не удалось завершить запись архива Excel.</translation>
+    </message>
+</context>
+<context>
+    <name>PrintCopyEditor</name>
+    <message>
+        <source>Editarea copiei pentru tipar</source>
+        <translation>Редактирование копии для печати</translation>
+    </message>
+    <message>
+        <source>Editează o celulă cu dublu clic sau F2. Modificările se aplică doar acestei copii.</source>
+        <translation>Для редактирования ячейки дважды щёлкните по ней или нажмите F2. Изменения применяются только к этой копии.</translation>
+    </message>
+    <message>
+        <source>Aplică</source>
+        <translation>Применить</translation>
+    </message>
+    <message>
+        <source>Renunță</source>
+        <translation>Отмена</translation>
     </message>
 </context>
 </TS>

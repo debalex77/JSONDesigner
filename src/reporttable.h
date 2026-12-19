@@ -13,7 +13,8 @@ class ReportTableModel : public QAbstractTableModel {
 public:
     ReportDocument doc;
     void setPreview(const ReportEngine::Parameters &values);
-    bool isPreview() const { return m_preview.has_value(); }
+    void setPrintCopy(const ReportEngine::Parameters &values);
+    bool isPreview() const { return m_preview.has_value() && !m_editPrintCopy; }
     int rowCount(const QModelIndex &p = {}) const override { return p.isValid() ? 0 : doc.rows; }
     int columnCount(const QModelIndex &p = {}) const override {
         return p.isValid() ? 0 : doc.columns();
@@ -32,12 +33,14 @@ public:
     void replace(ReportDocument d) {
         beginResetModel();
         m_preview.reset();
+        m_editPrintCopy = false;
         doc = std::move(d);
         endResetModel();
     }
 
 private:
     std::optional<ReportEngine::Parameters> m_preview;
+    bool m_editPrintCopy = false;
 };
 
 //-----------------------------------------------------------------------------
@@ -99,6 +102,9 @@ public:
     void splitCell();
     void changeSection(Qt::Orientation orientation, bool insert);
     void display(ReportDocument d);
+    void displayPrintCopy(const ReportDocument &document, const ReportEngine::Parameters &values,
+                          const QHash<QString, QImage> &images, const QFont &fallback);
+    void commitCurrentEdit();
 
     enum class BorderTarget {
         Left,
