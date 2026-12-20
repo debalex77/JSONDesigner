@@ -1713,6 +1713,10 @@ Span %3 × %4</translation>
 <context>
     <name>ReportPreviewWidget</name>
     <message>
+        <source>PDF simplu…</source>
+        <translation>Plain PDF…</translation>
+    </message>
+    <message>
         <source>Previzualizare pe pagini</source>
         <translation>Page preview</translation>
     </message>

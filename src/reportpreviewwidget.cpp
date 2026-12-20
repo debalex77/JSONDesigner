@@ -10,6 +10,7 @@
 #include "ui_documentpreview.h"
 #include "ui_printcopyeditor.h"
 #include <QHeaderView>
+#include <QMenu>
 #include <QPaintEvent>
 #include <QScrollBar>
 #include <QShortcut>
@@ -289,7 +290,7 @@ std::optional<ReportPageSettings> ReportPreviewWidget::showPages(
 
 QMap<int, ReportPageSettings> ReportPreviewWidget::showPages(
     QWidget *parent, const ReportBook &book, ReportPreviewPermissions permissions,
-    const ReportPageSettingsHandler &settingsHandler)
+    const ReportPageSettingsHandler &settingsHandler, const ReportPdfMenuHandler &pdfMenuHandler)
 {
     auto sheets = book.sourceSheets();
     auto reference = sheets;
@@ -305,7 +306,8 @@ QMap<int, ReportPageSettings> ReportPreviewWidget::showPages(
             return replacement;
         };
     }
-    showPreview(parent, sheets, true, permissions, book.title(), &book, handler);
+    showPreview(parent, sheets, true, permissions, book.title(), &book, handler,
+                pdfMenuHandler);
     QMap<int, ReportPageSettings> changes;
     for (int index = 0; index < sheets.size(); ++index) {
         const auto &settings = sheets.at(index).settings;
@@ -318,7 +320,8 @@ QMap<int, ReportPageSettings> ReportPreviewWidget::showPages(
 void ReportPreviewWidget::showPreview(QWidget *parent, QList<ReportBook::Sheet> &sheets, bool paged,
                                       ReportPreviewPermissions permissions, const QString &title,
                                       const ReportBook *initialBook,
-                                      const ReportPageSettingsHandler &settingsHandler)
+                                      const ReportPageSettingsHandler &settingsHandler,
+                                      const ReportPdfMenuHandler &pdfMenuHandler)
 {
     const bool hasSource = !sheets.isEmpty();
     if (!initialBook &&
@@ -434,9 +437,17 @@ void ReportPreviewWidget::showPreview(QWidget *parent, QList<ReportBook::Sheet> 
             ReportPrint::showDialog(&dialog, *canvas->m_book, canvas->pageIndex() + 1);
         });
         if (permissions.exportPdf) {
-            connect(ui.exportPdf, &QPushButton::clicked, &scope, [&dialog, canvas] {
-                savePdf(&dialog, *canvas->m_book);
-            });
+            const auto exportPlain = [&dialog, canvas] { savePdf(&dialog, *canvas->m_book); };
+            if (pdfMenuHandler) {
+                auto *menu = new QMenu(ui.exportPdf);
+                auto *plain = menu->addAction(tr("PDF simplu…"));
+                plain->setObjectName(QStringLiteral("exportPlainPdf"));
+                connect(plain, &QAction::triggered, &scope, exportPlain);
+                pdfMenuHandler(*menu, [canvas] { return *canvas->m_book; });
+                ui.exportPdf->setMenu(menu);
+            } else {
+                connect(ui.exportPdf, &QPushButton::clicked, &scope, exportPlain);
+            }
         }
         if (hasSource) {
             const auto changeBandHeight = [&sheets, &activeSheet, refreshCopy](double height,

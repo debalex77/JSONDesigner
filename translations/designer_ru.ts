@@ -1713,6 +1713,10 @@ Extindere %3 × %4</source>
 <context>
     <name>ReportPreviewWidget</name>
     <message>
+        <source>PDF simplu…</source>
+        <translation>Обычный PDF…</translation>
+    </message>
+    <message>
         <source>Previzualizare pe pagini</source>
         <translation>Постраничный просмотр</translation>
     </message>

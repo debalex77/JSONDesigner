@@ -5,6 +5,7 @@
 #include <functional>
 #include <optional>
 
+class QMenu;
 class ReportTableView;
 
 // Permisiunile sunt furnizate de aplicația gazdă pentru fiecare previzualizare.
@@ -19,6 +20,12 @@ struct ReportPreviewPermissions {
 // fără rezultat, setările se aplică numai foii.
 using ReportPageSettingsHandler =
     std::function<std::optional<ReportBook>(int sheet, const ReportPageSettings &settings)>;
+
+// Adaugă acțiunile gazdei în meniul butonului PDF, după exportul simplu. `book` dă
+// registrul afișat, cu modificările din copia de tipar, și este valabil cât timp
+// fereastra este deschisă.
+using ReportPdfMenuHandler =
+    std::function<void(QMenu &menu, const std::function<ReportBook()> &book)>;
 
 class ReportPreviewWidget final : public QAbstractScrollArea {
     Q_OBJECT
@@ -62,7 +69,8 @@ public:
     // modificările făcute în copia de tipar se pierd.
     static QMap<int, ReportPageSettings> showPages(
         QWidget *parent, const ReportBook &book, ReportPreviewPermissions permissions = {},
-        const ReportPageSettingsHandler &settingsHandler = {});
+        const ReportPageSettingsHandler &settingsHandler = {},
+        const ReportPdfMenuHandler &pdfMenuHandler = {});
     [[nodiscard]] int zoom() const { return m_zoom; }
     [[nodiscard]] QSizeF documentSize() const;
     void setZoom(int percent);
@@ -78,7 +86,8 @@ private:
     static void showPreview(QWidget *parent, QList<ReportBook::Sheet> &sheets, bool paged,
                             ReportPreviewPermissions permissions, const QString &title,
                             const ReportBook *initialBook = nullptr,
-                            const ReportPageSettingsHandler &settingsHandler = {});
+                            const ReportPageSettingsHandler &settingsHandler = {},
+                            const ReportPdfMenuHandler &pdfMenuHandler = {});
     std::optional<ReportBook> m_book;
     QSizeF m_singleSheetPaper{0, 0};
     int m_pageIndex = 0;

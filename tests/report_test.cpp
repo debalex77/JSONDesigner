@@ -16,6 +16,7 @@
 #include "reportheaderview.h"
 #include "reporttable.h"
 #include <QApplication>
+#include <QBuffer>
 #include <QCheckBox>
 #include <QClipboard>
 #include <QColorDialog>
@@ -739,6 +740,49 @@ class ReportTest : public QObject {
         QCOMPARE(changes.keys(), QList<int>{1});
         QCOMPARE(changes.value(1).margins.left(), 20.0);
         QCOMPARE(calls, (QList<int>{1, 1}));
+    }
+
+    void hostExtendsPdfMenu() {
+        const auto doc = ReportDocument::create(2, 1, 20, 20);
+        const ReportBook book({{doc, ReportPageSettings()}, {doc, ReportPageSettings()}});
+        QByteArray pdf;
+        const auto extendMenu = [&pdf](QMenu &menu, const std::function<ReportBook()> &source) {
+            auto *action = menu.addAction("Gazdă");
+            action->setObjectName("hostPdf");
+            connect(action, &QAction::triggered, &menu, [&pdf, source] {
+                QBuffer buffer(&pdf);
+                QVERIFY(buffer.open(QIODevice::WriteOnly));
+                const auto current = source();
+                QCOMPARE(current.pageCount(), 2);
+                QVERIFY(ReportPdf::write(buffer, current).isEmpty());
+            });
+        };
+        const auto show = [&book](const ReportPdfMenuHandler &handler, auto verify) {
+            QWidget host;
+            bool verified = false;
+            QTimer::singleShot(0, &host, [&verified, verify] {
+                auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+                QVERIFY(dialog);
+                QTimer::singleShot(0, dialog, &QDialog::reject);
+                auto *button = dialog->findChild<QPushButton *>("exportPdf");
+                QVERIFY(button);
+                verify(button);
+                verified = true;
+            });
+            ReportPreviewWidget::showPages(&host, book, {}, {}, handler);
+            QVERIFY(verified);
+        };
+        show(extendMenu, [](QPushButton *button) {
+            QVERIFY(button->isEnabled() && button->menu());
+            const auto actions = button->menu()->actions();
+            QCOMPARE(actions.size(), 2);
+            QCOMPARE(actions.at(0)->objectName(), QString("exportPlainPdf"));
+            QCOMPARE(actions.at(1)->objectName(), QString("hostPdf"));
+            actions.at(1)->trigger();
+        });
+        QVERIFY(pdf.startsWith("%PDF-"));
+        // Fără gazdă, butonul exportă direct, ca înainte.
+        show({}, [](QPushButton *button) { QVERIFY(!button->menu()); });
     }
 
     void renderPage() {
