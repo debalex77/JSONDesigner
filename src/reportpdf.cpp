@@ -49,6 +49,7 @@ QString ReportPdf::save(const QString &path, const ReportBook &book)
                 }
                 if (!writer.newPage())
                     return QCoreApplication::translate("ReportPdf", "Nu se poate crea pagina %1.").arg(index + 1);
+                ReportBook::syncWithPage(painter);
             }
             book.paintPage(painter, index);
 

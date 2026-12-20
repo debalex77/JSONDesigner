@@ -418,6 +418,74 @@ class ReportTest : public QObject {
         QCOMPARE(printer.docName(), customName);
     }
 
+    void mixedOrientationsKeepWholePages() {
+        // Pagina portret are text până jos, sub înălțimea unei pagini peisaj.
+        auto portrait = ReportDocument::create(27, 1, 10, 100);
+        for (int row = 0; row < 27; ++row)
+            portrait.setField(row, 0, "text", QStringLiteral("Rând"));
+        auto landscape = ReportDocument::create(1, 1, 10, 250);
+        landscape.setField(0, 0, "text", "Peisaj");
+        ReportPageSettings tall;
+        ReportPageSettings wide;
+        wide.landscape = true;
+        wide.size = ReportPageSettings::standardSize(wide.paperSize, true);
+
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const auto textCount = [](const QString &path) {
+            QFile pdf(path);
+            if (!pdf.open(QIODevice::ReadOnly))
+                return qsizetype(-1);
+            const auto data = pdf.readAll();
+            qsizetype count = 0;
+            for (qsizetype at = data.indexOf("stream\n"); at >= 0; at = data.indexOf("stream\n", at + 1)) {
+                const auto start = at + 7;
+                const auto end = data.indexOf("endstream", start);
+                if (end < 0 || data.at(at - 1) == 'd')
+                    continue;
+                // qUncompress cere în față dimensiunea estimată, pe patru octeți.
+                const auto content = qUncompress(QByteArray("\0\x10\0\0", 4) + data.mid(start, end - start));
+                count += content.count(" Tj");
+            }
+            return count;
+        };
+        const ReportBook::Sheet tallSheet{portrait, tall, {}, {}};
+        const ReportBook::Sheet wideSheet{landscape, wide, {}, {}};
+        QList<qsizetype> counts;
+        for (const auto &sheets : {QList{tallSheet, wideSheet}, QList{wideSheet, tallSheet}}) {
+            const ReportBook book(sheets);
+            QVERIFY2(book.error().isEmpty(), qPrintable(book.error()));
+            QCOMPARE(book.pageCount(), 2);
+            const auto path = dir.filePath("ordine.pdf");
+            QVERIFY(ReportPdf::save(path, book).isEmpty());
+            counts.append(textCount(path));
+
+            QPrinter printer(QPrinter::HighResolution);
+            printer.setOutputFormat(QPrinter::PdfFormat);
+            const auto printPath = dir.filePath("ordine_tipar.pdf");
+            printer.setOutputFileName(printPath);
+            const auto error = ReportPrint::print(printer, book);
+            QVERIFY2(error.isEmpty(), qPrintable(error));
+            counts.append(textCount(printPath));
+        }
+        // Ordinea foilor nu are voie să schimbe conținutul.
+        QVERIFY(counts.at(0) >= 28);
+        QCOMPARE(counts.at(2), counts.at(0));
+        QCOMPARE(counts.at(3), counts.at(1));
+    }
+
+    void lineBreaksSeparateWords() {
+        auto document = ReportDocument::create(1, 1, 0, 30);
+        document.setField(0, 0, "wrap", true);
+        document.setField(0, 0, "text", "determinat\nconform");
+        const auto two = ReportRenderer(document).sizeMm().height();
+        document.setField(0, 0, "text", "determinat conform\nsituațiilor financiare");
+        const auto four = ReportRenderer(document).sizeMm().height();
+        document.setField(0, 0, "text", "determinat\nconform\nsituațiilor\nfinanciare");
+        QCOMPARE(four, ReportRenderer(document).sizeMm().height());
+        QVERIFY(two < four);
+    }
+
     void bookWithMixedOrientations() {
         auto portrait = ReportDocument::create(4, 2, 100, 20);
         auto landscape = ReportDocument::create(1, 2, 10, 20);

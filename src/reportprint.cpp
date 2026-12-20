@@ -107,6 +107,7 @@ QString printBook(QPrinter &printer, const ReportBook &book, int currentPage, bo
         if (!first && !printer.newPage())
             return false;
         first = false;
+        ReportBook::syncWithPage(painter);
         book.paintPage(painter, number - 1);
         return printer.printerState() != QPrinter::Error && printer.printerState() != QPrinter::Aborted;
     };

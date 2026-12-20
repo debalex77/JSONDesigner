@@ -37,6 +37,9 @@ public:
     [[nodiscard]] QSizeF paperSize(int index) const;
     [[nodiscard]] ReportPagination::Page page(int index) const;
     void paintPage(QPainter &painter, int index, QPointF origin = {}, double zoom = 1.0) const;
+    // QPainter păstrează fereastra primei pagini. După o schimbare de format, fără
+    // resincronizare, pagina nouă ar fi decupată la dimensiunea celei vechi.
+    static void syncWithPage(QPainter &painter);
 
 private:
     struct PlannedSheet {

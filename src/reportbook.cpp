@@ -81,6 +81,13 @@ ReportPagination::Page ReportBook::page(int index) const
                  : ReportPagination::Page{};
 }
 
+void ReportBook::syncWithPage(QPainter &painter)
+{
+    const QRect page(0, 0, painter.device()->width(), painter.device()->height());
+    painter.setWindow(page);
+    painter.setViewport(page);
+}
+
 void ReportBook::paintPage(QPainter &painter, int index, QPointF origin, double zoom) const
 {
     if (const auto *sheet = sheetAt(index))

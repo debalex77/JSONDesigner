@@ -39,10 +39,12 @@ int textFlags(const QJsonObject &fields, const QString &text, const QFont &font,
     if (fields.value("wrap").toBool()) {
         flags |= Qt::TextWordWrap;
         const QFontMetricsF metrics(font);
-        for (const auto words = QStringView(text).split(QLatin1Char(' ')); const auto word : words) {
-            if (metrics.horizontalAdvance(word.toString()) > available) {
-                flags |= Qt::TextWrapAnywhere;
-                break;
+        // Și sfârșitul de rând desparte cuvintele; altfel două cuvinte scurte de pe
+        // rânduri vecine ar părea unul prea lat și textul s-ar rupe în mijlocul lor.
+        for (const auto lines = QStringView(text).split(u'\n'); const auto line : lines) {
+            for (const auto words = line.split(u' '); const auto word : words) {
+                if (metrics.horizontalAdvance(word.toString()) > available)
+                    return flags | Qt::TextWrapAnywhere;
             }
         }
     }
