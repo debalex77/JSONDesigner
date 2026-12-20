@@ -2,6 +2,7 @@
 #include "reportbook.h"
 #include <QAbstractScrollArea>
 #include <QMap>
+#include <functional>
 #include <optional>
 
 class ReportTableView;
@@ -12,6 +13,12 @@ struct ReportPreviewPermissions {
     bool exportPdf = true;
     bool exportXlsx = true;
 };
+
+// Apelat după „Aplică” în setările paginii, cu indicele foii de la zero. Gazda poate
+// întoarce un registru recompus, de exemplu cu altă machetă pentru noua orientare;
+// fără rezultat, setările se aplică numai foii.
+using ReportPageSettingsHandler =
+    std::function<std::optional<ReportBook>(int sheet, const ReportPageSettings &settings)>;
 
 class ReportPreviewWidget final : public QAbstractScrollArea {
     Q_OBJECT
@@ -51,8 +58,11 @@ public:
         const QFont &fallback = QFont(QStringLiteral("Arial"), 10),
         ReportPreviewPermissions permissions = {}, const QString &title = {});
     // Întoarce numai foile cu setări schimbate; cheile sunt indicii foilor de la zero.
-    static QMap<int, ReportPageSettings> showPages(QWidget *parent, const ReportBook &book,
-                                                  ReportPreviewPermissions permissions = {});
+    // Dacă gazda a recompus registrul, schimbările se raportează la ultimul primit, iar
+    // modificările făcute în copia de tipar se pierd.
+    static QMap<int, ReportPageSettings> showPages(
+        QWidget *parent, const ReportBook &book, ReportPreviewPermissions permissions = {},
+        const ReportPageSettingsHandler &settingsHandler = {});
     [[nodiscard]] int zoom() const { return m_zoom; }
     [[nodiscard]] QSizeF documentSize() const;
     void setZoom(int percent);
@@ -67,7 +77,8 @@ private:
     static void exportXlsx(QWidget *parent, const QList<ReportBook::Sheet> &sheets);
     static void showPreview(QWidget *parent, QList<ReportBook::Sheet> &sheets, bool paged,
                             ReportPreviewPermissions permissions, const QString &title,
-                            const ReportBook *initialBook = nullptr);
+                            const ReportBook *initialBook = nullptr,
+                            const ReportPageSettingsHandler &settingsHandler = {});
     std::optional<ReportBook> m_book;
     QSizeF m_singleSheetPaper{0, 0};
     int m_pageIndex = 0;

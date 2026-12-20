@@ -288,14 +288,28 @@ std::optional<ReportPageSettings> ReportPreviewWidget::showPages(
 }
 
 QMap<int, ReportPageSettings> ReportPreviewWidget::showPages(
-    QWidget *parent, const ReportBook &book, ReportPreviewPermissions permissions)
+    QWidget *parent, const ReportBook &book, ReportPreviewPermissions permissions,
+    const ReportPageSettingsHandler &settingsHandler)
 {
     auto sheets = book.sourceSheets();
-    showPreview(parent, sheets, true, permissions, book.title(), &book);
+    auto reference = sheets;
+    ReportPageSettingsHandler handler;
+    if (settingsHandler) {
+        handler = [&settingsHandler, &reference](int sheet, const ReportPageSettings &settings) {
+            auto replacement = settingsHandler(sheet, settings);
+            // Un registru fără foi sursă nu se poate pagina din nou în fereastră.
+            if (replacement && replacement->sourceSheets().isEmpty())
+                replacement.reset();
+            if (replacement)
+                reference = replacement->sourceSheets();
+            return replacement;
+        };
+    }
+    showPreview(parent, sheets, true, permissions, book.title(), &book, handler);
     QMap<int, ReportPageSettings> changes;
     for (int index = 0; index < sheets.size(); ++index) {
         const auto &settings = sheets.at(index).settings;
-        if (settings && *settings != effectiveSettings(book.sourceSheets().at(index)))
+        if (settings && *settings != effectiveSettings(reference.at(index)))
             changes.insert(index, *settings);
     }
     return changes;
@@ -303,7 +317,8 @@ QMap<int, ReportPageSettings> ReportPreviewWidget::showPages(
 
 void ReportPreviewWidget::showPreview(QWidget *parent, QList<ReportBook::Sheet> &sheets, bool paged,
                                       ReportPreviewPermissions permissions, const QString &title,
-                                      const ReportBook *initialBook)
+                                      const ReportBook *initialBook,
+                                      const ReportPageSettingsHandler &settingsHandler)
 {
     const bool hasSource = !sheets.isEmpty();
     if (!initialBook &&
@@ -474,7 +489,8 @@ void ReportPreviewWidget::showPreview(QWidget *parent, QList<ReportBook::Sheet> 
     }
     if (hasSource) {
         connect(ui.editPageLayout, &QPushButton::clicked, &scope,
-                [&dialog, canvas, &sheets, &activeSheet, paged, permissions, &title, refreshCopy] {
+                [&dialog, canvas, &sheets, &activeSheet, paged, permissions, &title, refreshCopy,
+                 &settingsHandler] {
                     auto &sheet = sheets[activeSheet];
                     const auto fonts = sheet.document.root.value("fonts").toArray();
                     const double width = paged
@@ -484,6 +500,12 @@ void ReportPreviewWidget::showPreview(QWidget *parent, QList<ReportBook::Sheet> 
                     if (const auto edited = PageSettingsDialog::edit(
                             &dialog, effectiveSettings(sheet), fonts, width)) {
                         sheet.settings = *edited;
+                        if (settingsHandler) {
+                            if (const auto replacement = settingsHandler(activeSheet, *edited)) {
+                                sheets = replacement->sourceSheets();
+                                activeSheet = qMin(activeSheet, int(sheets.size()) - 1);
+                            }
+                        }
                         if (!paged)
                             showPreview(&dialog, sheets, true, permissions, title);
                         refreshCopy();

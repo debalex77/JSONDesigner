@@ -619,6 +619,60 @@ class ReportTest : public QObject {
         QVERIFY(changes.value(2) == valid);
     }
 
+    void settingsHandlerReplacesPreviewBook() {
+        const auto narrow = ReportDocument::create(2, 1, 20, 20);
+        const auto wide = ReportDocument::create(2, 2, 20, 20);
+        ReportPageSettings portrait;
+        ReportPageSettings landscape;
+        landscape.landscape = true;
+        landscape.size = landscape.orientedSize();
+        const ReportBook book({{narrow, portrait}, {narrow, portrait}});
+        const ReportBook replacement({{wide, landscape}, {wide, landscape}});
+        QList<int> calls;
+        const auto handler = [&](int sheet, const ReportPageSettings &settings)
+            -> std::optional<ReportBook> {
+            calls.append(sheet);
+            if (!settings.landscape)
+                return std::nullopt;
+            return replacement;
+        };
+        const auto show = [&](int orientation, double left) {
+            QWidget host;
+            QTimer::singleShot(0, &host, [&] {
+                auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+                QVERIFY(dialog);
+                QTimer::singleShot(3000, dialog, &QDialog::reject);
+                auto *canvas = dialog->findChild<ReportPreviewWidget *>();
+                QVERIFY(canvas);
+                dialog->findChild<QSpinBox *>("pageNumber")->setValue(2);
+                QTimer::singleShot(0, dialog, [orientation, left] {
+                    auto *page = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+                    QVERIFY(page);
+                    QTimer::singleShot(2000, page, &QDialog::reject);
+                    page->findChild<QComboBox *>("orientation")->setCurrentIndex(orientation);
+                    page->findChild<QDoubleSpinBox *>("left")->setValue(left);
+                    page->findChild<QDialogButtonBox *>("buttons")
+                        ->button(QDialogButtonBox::Ok)->click();
+                });
+                dialog->findChild<QPushButton *>("editPageLayout")->click();
+                // Registrul nou are toate foile pe peisaj, iar pagina afișată se păstrează.
+                QCOMPARE(canvas->pageCount(), 2);
+                QCOMPARE(canvas->pageIndex(), 1);
+                QCOMPARE(canvas->documentSize(),
+                         orientation == 1 ? QSizeF(297, 210) : QSizeF(210, 297));
+                dialog->accept();
+            });
+            return ReportPreviewWidget::showPages(&host, book, {}, handler);
+        };
+        QVERIFY(show(1, 15).isEmpty());
+        QCOMPARE(calls, QList<int>{1});
+        // Fără registru nou, setările rămân ale foii și se întorc gazdei.
+        const auto changes = show(0, 20);
+        QCOMPARE(changes.keys(), QList<int>{1});
+        QCOMPARE(changes.value(1).margins.left(), 20.0);
+        QCOMPARE(calls, (QList<int>{1, 1}));
+    }
+
     void renderPage() {
         auto doc = ReportDocument::create(9, 2, 10, 20);
         ReportPageSettings settings;
