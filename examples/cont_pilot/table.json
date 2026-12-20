@@ -1,0 +1,39 @@
+{
+  "areas": {"TableHeader": [0, 0], "Line": [1, 2], "Footer": [3, 3]},
+  "areaSettings": {"TableHeader": {"repeatOnEachPage": true, "keepTogether": true}, "Line": {"keepTogether": true}, "Footer": {"keepTogether": true}},
+  "columns": [54, 13, 17, 18, 21, 12, 20, 25],
+  "images": [],
+  "page": {},
+  "rows": [{"height": 12}, {"height": 6}, {"height": 4}, {"height": 8}],
+  "source": "JSONDesigner – pilot tehnic, fără utilizare fiscală",
+  "fonts": [
+    {"family": "Arial", "size": 9, "bold": false, "italic": false, "underline": false},
+    {"family": "Arial", "size": 9, "bold": true, "italic": false, "underline": false},
+    {"family": "Arial", "size": 15, "bold": true, "italic": false, "underline": false},
+    {"family": "Arial", "size": 8, "bold": false, "italic": false, "underline": false}
+  ],
+  "cells": [
+    {"row": 0, "col": 0, "font": 1, "hAlign": "left", "vAlign": "center", "wrap": true, "backgroundColor": "#DEEAF3", "borders": {"bottom": 1}, "text": "Denumirea mărfurilor / serviciilor", "rowSpan": 1, "colSpan": 1, "parameter": "", "numberFormat": null},
+    {"row": 0, "col": 1, "font": 1, "hAlign": "center", "vAlign": "center", "wrap": true, "backgroundColor": "#DEEAF3", "borders": {"bottom": 1}, "text": "U.M.", "rowSpan": 1, "colSpan": 1, "parameter": "", "numberFormat": null},
+    {"row": 0, "col": 2, "font": 1, "hAlign": "center", "vAlign": "center", "wrap": true, "backgroundColor": "#DEEAF3", "borders": {"bottom": 1}, "text": "Cantitate", "rowSpan": 1, "colSpan": 1, "parameter": "", "numberFormat": null},
+    {"row": 0, "col": 3, "font": 1, "hAlign": "center", "vAlign": "center", "wrap": true, "backgroundColor": "#DEEAF3", "borders": {"bottom": 1}, "text": "Preț unitar", "rowSpan": 1, "colSpan": 1, "parameter": "", "numberFormat": null},
+    {"row": 0, "col": 4, "font": 1, "hAlign": "center", "vAlign": "center", "wrap": true, "backgroundColor": "#DEEAF3", "borders": {"bottom": 1}, "text": "Fără TVA", "rowSpan": 1, "colSpan": 1, "parameter": "", "numberFormat": null},
+    {"row": 0, "col": 5, "font": 1, "hAlign": "center", "vAlign": "center", "wrap": true, "backgroundColor": "#DEEAF3", "borders": {"bottom": 1}, "text": "TVA %", "rowSpan": 1, "colSpan": 1, "parameter": "", "numberFormat": null},
+    {"row": 0, "col": 6, "font": 1, "hAlign": "center", "vAlign": "center", "wrap": true, "backgroundColor": "#DEEAF3", "borders": {"bottom": 1}, "text": "Suma TVA", "rowSpan": 1, "colSpan": 1, "parameter": "", "numberFormat": null},
+    {"row": 0, "col": 7, "font": 1, "hAlign": "center", "vAlign": "center", "wrap": true, "backgroundColor": "#DEEAF3", "borders": {"bottom": 1}, "text": "Total", "rowSpan": 1, "colSpan": 1, "parameter": "", "numberFormat": null},
+    {"row": 1, "col": 0, "font": 0, "parameter": "Item", "vAlign": "center", "hAlign": "left", "rowSpan": 1, "colSpan": 1, "text": "", "borders": {}, "numberFormat": null, "wrap": false},
+    {"row": 1, "col": 1, "font": 0, "parameter": "Unit", "vAlign": "center", "hAlign": "right", "rowSpan": 1, "colSpan": 1, "text": "", "borders": {}, "numberFormat": null, "wrap": false},
+    {"row": 1, "col": 2, "font": 0, "parameter": "Quantity", "vAlign": "center", "hAlign": "right", "rowSpan": 1, "colSpan": 1, "text": "", "borders": {}, "numberFormat": null, "wrap": false},
+    {"row": 1, "col": 3, "font": 0, "parameter": "Price", "vAlign": "center", "hAlign": "right", "rowSpan": 1, "colSpan": 1, "text": "", "borders": {}, "numberFormat": null, "wrap": false},
+    {"row": 1, "col": 4, "font": 0, "parameter": "NetAmount", "vAlign": "center", "hAlign": "right", "rowSpan": 1, "colSpan": 1, "text": "", "borders": {}, "numberFormat": null, "wrap": false},
+    {"row": 1, "col": 5, "font": 0, "parameter": "VatRate", "vAlign": "center", "hAlign": "right", "rowSpan": 1, "colSpan": 1, "text": "", "borders": {}, "numberFormat": null, "wrap": false},
+    {"row": 1, "col": 6, "font": 0, "parameter": "VatAmount", "vAlign": "center", "hAlign": "right", "rowSpan": 1, "colSpan": 1, "text": "", "borders": {}, "numberFormat": null, "wrap": false},
+    {"row": 1, "col": 7, "font": 0, "parameter": "Total", "vAlign": "center", "hAlign": "right", "rowSpan": 1, "colSpan": 1, "text": "", "borders": {}, "numberFormat": null, "wrap": false},
+    {"row": 2, "col": 0, "font": 3, "parameter": "LineNote", "borders": {"bottom": 1}, "colSpan": 8, "rowSpan": 1, "text": "", "numberFormat": null, "hAlign": "left", "vAlign": "bottom", "wrap": false},
+    {"row": 3, "col": 0, "font": 1, "borders": {"top": 1}, "colSpan": 4, "text": "TOTAL", "rowSpan": 1, "parameter": "", "numberFormat": null, "hAlign": "left", "vAlign": "bottom", "wrap": false},
+    {"row": 3, "col": 4, "font": 1, "hAlign": "right", "parameter": "AllNetAmount", "borders": {"top": 1}, "rowSpan": 1, "colSpan": 1, "text": "", "numberFormat": null, "vAlign": "bottom", "wrap": false},
+    {"row": 3, "col": 5, "borders": {"top": 1}, "rowSpan": 1, "colSpan": 1, "font": -1, "text": "", "parameter": "", "numberFormat": null, "hAlign": "left", "vAlign": "bottom", "wrap": false},
+    {"row": 3, "col": 6, "font": 1, "hAlign": "right", "parameter": "AllVatAmount", "borders": {"top": 1}, "rowSpan": 1, "colSpan": 1, "text": "", "numberFormat": null, "vAlign": "bottom", "wrap": false},
+    {"row": 3, "col": 7, "font": 1, "hAlign": "right", "parameter": "AllTotal", "borders": {"top": 1}, "rowSpan": 1, "colSpan": 1, "text": "", "numberFormat": null, "vAlign": "bottom", "wrap": false}
+  ]
+}

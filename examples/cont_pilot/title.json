@@ -1,0 +1,26 @@
+{
+  "areas": {"PageHeader": [0, 7]},
+  "areaSettings": {"PageHeader": {"keepTogether": true}},
+  "columns": [54, 13, 17, 18, 21, 12, 20, 25],
+  "images": [],
+  "page": {},
+  "rows": [{"height": 6}, {"height": 10}, {"height": 6}, {"height": 7}, {"height": 9}, {"height": 7}, {"height": 9}, {"height": 7}],
+  "source": "JSONDesigner – pilot tehnic, fără utilizare fiscală",
+  "fonts": [
+    {"family": "Arial", "size": 9, "bold": false, "italic": false, "underline": false},
+    {"family": "Arial", "size": 9, "bold": true, "italic": false, "underline": false},
+    {"family": "Arial", "size": 15, "bold": true, "italic": false, "underline": false},
+    {"family": "Arial", "size": 8, "bold": false, "italic": false, "underline": false}
+  ],
+  "cells": [
+    {"row": 0, "col": 0, "font": 1, "backgroundColor": "#DEEAF3", "colSpan": 8, "text": "PILOT TEHNIC — NU ESTE DOCUMENT FISCAL", "rowSpan": 1, "parameter": "", "borders": {}, "numberFormat": null, "hAlign": "left", "vAlign": "bottom", "wrap": false},
+    {"row": 1, "col": 0, "font": 2, "colSpan": 5, "text": "FACTURĂ FISCALĂ", "rowSpan": 1, "parameter": "", "borders": {}, "numberFormat": null, "hAlign": "left", "vAlign": "bottom", "wrap": false},
+    {"row": 1, "col": 5, "font": 1, "template": true, "colSpan": 3, "text": "Seria, nr. [Number]", "rowSpan": 1, "parameter": "", "borders": {}, "numberFormat": null, "hAlign": "left", "vAlign": "bottom", "wrap": false},
+    {"row": 2, "col": 0, "font": 1, "colSpan": 5, "text": "НАЛОГОВАЯ НАКЛАДНАЯ", "rowSpan": 1, "parameter": "", "borders": {}, "numberFormat": null, "hAlign": "left", "vAlign": "bottom", "wrap": false},
+    {"row": 3, "col": 0, "font": 0, "template": true, "colSpan": 8, "text": "Data eliberării / data livrării: [DeliveryDate]", "rowSpan": 1, "parameter": "", "borders": {}, "numberFormat": null, "hAlign": "left", "vAlign": "bottom", "wrap": false},
+    {"row": 4, "col": 0, "font": 0, "template": true, "wrap": true, "colSpan": 8, "text": "Furnizor: [SupplierInfo]", "rowSpan": 1, "parameter": "", "borders": {}, "numberFormat": null, "hAlign": "left", "vAlign": "bottom"},
+    {"row": 5, "col": 0, "font": 0, "template": true, "colSpan": 8, "text": "C.f. / nr. TVA: [SupplierCodes]", "rowSpan": 1, "parameter": "", "borders": {}, "numberFormat": null, "hAlign": "left", "vAlign": "bottom", "wrap": false},
+    {"row": 6, "col": 0, "font": 0, "template": true, "wrap": true, "colSpan": 8, "text": "Beneficiar: [CustomerInfo]", "rowSpan": 1, "parameter": "", "borders": {}, "numberFormat": null, "hAlign": "left", "vAlign": "bottom"},
+    {"row": 7, "col": 0, "font": 0, "template": true, "colSpan": 8, "text": "C.f. / nr. TVA: [CustomerCodes]", "rowSpan": 1, "parameter": "", "borders": {}, "numberFormat": null, "hAlign": "left", "vAlign": "bottom", "wrap": false}
+  ]
+}

@@ -7,6 +7,7 @@
 #include <QDataStream>
 #include <QRegularExpression>
 #include <QSaveFile>
+#include <QSet>
 #include <QXmlStreamWriter>
 #include <algorithm>
 #include <array>
@@ -356,7 +357,51 @@ bool writeNativeValue(QXmlStreamWriter &xml, const ReportCell &cell,
     }
 }
 
+void writePageSetup(QXmlStreamWriter &xml, const ReportPageSettings &settings)
+{
+    xml.writeEmptyElement("printOptions");
+    xml.writeAttribute("horizontalCentered", settings.centerHorizontally ? "1" : "0");
+    xml.writeAttribute("verticalCentered", settings.centerVertically ? "1" : "0");
+    xml.writeEmptyElement("pageMargins");
+    const auto inches = [](double mm) {
+        return QString::number(mm / ReportUnits::kMillimetersPerInch, 'g', 16);
+    };
+    xml.writeAttribute("left", inches(settings.margins.left()));
+    xml.writeAttribute("right", inches(settings.margins.right()));
+    xml.writeAttribute("top", inches(settings.margins.top()));
+    xml.writeAttribute("bottom", inches(settings.margins.bottom()));
+    xml.writeAttribute("header", "0");
+    xml.writeAttribute("footer", "0");
+    xml.writeEmptyElement("pageSetup");
+    xml.writeAttribute("orientation", settings.landscape ? "landscape" : "portrait");
+    xml.writeAttribute("usePrinterDefaults", "0");
+
+    constexpr std::array papers{
+        std::pair{QLatin1StringView("Letter"), 1}, std::pair{QLatin1StringView("A3"), 8},
+        std::pair{QLatin1StringView("A4"), 9}, std::pair{QLatin1StringView("A5"), 11},
+        std::pair{QLatin1StringView("A6"), 70}
+    };
+    const auto paper = std::ranges::find_if(papers, [&settings](const auto &entry) {
+        return entry.first == settings.paperSize;
+    });
+    if (paper != papers.end()) {
+        xml.writeAttribute("paperSize", QString::number(paper->second));
+    } else {
+        const auto portrait = settings.landscape ? settings.size.transposed() : settings.size;
+        xml.writeAttribute("paperWidth", QString::number(portrait.width(), 'f', 6) + QLatin1StringView("mm"));
+        xml.writeAttribute("paperHeight", QString::number(portrait.height(), 'f', 6) + QLatin1StringView("mm"));
+    }
+    if (settings.fitToPage || settings.fitToWidth) {
+        xml.writeAttribute("fitToWidth", "1");
+        xml.writeAttribute("fitToHeight", settings.fitToPage ? "1" : "0");
+    } else {
+        // Excel acceptă doar procente întregi între 10 și 400.
+        xml.writeAttribute("scale", QString::number(qRound(qBound(10.0, settings.scale, 400.0))));
+    }
+}
+
 QString writeSheet(QByteArray &data, Styles &styles, const ReportDocument &document,
+                   const ReportPageSettings &settings,
                    const ReportEngine::Parameters &parameters, const QFont &fallback, bool hasDrawing)
 {
     QList<QFont> fonts;
@@ -379,6 +424,12 @@ QString writeSheet(QByteArray &data, Styles &styles, const ReportDocument &docum
     xml.writeStartDocument();
     xml.writeStartElement("worksheet");
     xml.writeDefaultNamespace(QString::fromLatin1(kSheetNamespace));
+    if (settings.fitToPage || settings.fitToWidth) {
+        xml.writeStartElement("sheetPr");
+        xml.writeEmptyElement("pageSetUpPr");
+        xml.writeAttribute("fitToPage", "1");
+        xml.writeEndElement();
+    }
     xml.writeStartElement("sheetViews");
     xml.writeEmptyElement("sheetView");
     xml.writeAttribute("workbookViewId", "0");
@@ -450,6 +501,7 @@ QString writeSheet(QByteArray &data, Styles &styles, const ReportDocument &docum
         }
         xml.writeEndElement();
     }
+    writePageSetup(xml, settings);
     if (hasDrawing) {
         xml.writeEmptyElement("drawing");
         xml.writeNamespace(QString::fromLatin1(kRelationshipNamespace), "r");
@@ -616,15 +668,22 @@ QString ReportXlsx::saveWorkbook(const QString &path, const QList<ReportBook::Sh
 <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
 <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
 )";
-    QByteArray workbook = R"(<?xml version="1.0" encoding="UTF-8"?>
-<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"
- xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
-<bookViews><workbookView/></bookViews>
-<sheets>)";
+    QByteArray workbook;
+    QXmlStreamWriter workbookXml(&workbook);
+    workbookXml.writeStartDocument();
+    workbookXml.writeStartElement("workbook");
+    workbookXml.writeDefaultNamespace(QString::fromLatin1(kSheetNamespace));
+    workbookXml.writeNamespace(QString::fromLatin1(kRelationshipNamespace), "r");
+    workbookXml.writeStartElement("bookViews");
+    workbookXml.writeEmptyElement("workbookView");
+    workbookXml.writeEndElement();
+    workbookXml.writeStartElement("sheets");
     QList<QPair<QByteArray, QByteArray>> workbookLinks;
     Styles styles;
     bool anyDrawing = false;
     qsizetype sheetIndex = 0;
+    QSet<QString> names;
+    const QRegularExpression forbiddenName(QStringLiteral(R"([:\\/\?\*\[\]\x{0000}-\x{001F}\x{FFFE}\x{FFFF}])"));
     for (const auto &sheet : sheets) {
         ++sheetIndex;
         const auto number = QByteArray::number(sheetIndex);
@@ -640,6 +699,19 @@ QString ReportXlsx::saveWorkbook(const QString &path, const QList<ReportBook::Sh
         if (!problems.isEmpty())
             return sheetError(problems.constFirst().message());
 
+        const auto name = !sheet.name.isEmpty() ? sheet.name
+            : sheets.size() == 1 ? QStringLiteral("Raport") : QStringLiteral("Raport %1").arg(sheetIndex);
+        const auto key = name.toCaseFolded();
+        if (name.size() > 31 || name.trimmed().isEmpty() || name.startsWith(u'\'') || name.endsWith(u'\'')
+            || key == QLatin1StringView("history") || names.contains(key) || forbiddenName.match(name).hasMatch())
+            return sheetError(QCoreApplication::translate("ReportXlsx", "Nume de foaie Excel nevalid sau duplicat: %1.").arg(name));
+        names.insert(key);
+
+        const auto settings = sheet.settings.value_or(ReportPageSettings::fromJson(checked.root.value("page").toObject()));
+        const auto invalid = ReportPageSettings::invalidField(settings.toJson());
+        if (!invalid.isEmpty())
+            return sheetError(QCoreApplication::translate("ReportXlsx", "Setare de pagină Excel nevalidă: %1.").arg(invalid));
+
         auto placements = checked.images();
         placements.removeIf([&images = sheet.images](const ReportImage &placement) {
             const auto image = images.constFind(placement.name);
@@ -647,7 +719,7 @@ QString ReportXlsx::saveWorkbook(const QString &path, const QList<ReportBook::Sh
         });
         const bool hasDrawing = !placements.isEmpty();
         QByteArray data;
-        const auto error = writeSheet(data, styles, checked, sheet.parameters, sheet.fallback, hasDrawing);
+        const auto error = writeSheet(data, styles, checked, settings, sheet.parameters, sheet.fallback, hasDrawing);
         if (!error.isEmpty())
             return sheetError(error);
         if (!styles.withinLimits())
@@ -657,8 +729,10 @@ QString ReportXlsx::saveWorkbook(const QString &path, const QList<ReportBook::Sh
             return packageError();
 
         workbookLinks.append({"worksheet", sheetPart});
-        const auto name = sheets.size() == 1 ? QByteArray("Raport") : "Raport " + number;
-        workbook += "<sheet name=\"" + name + "\" sheetId=\"" + number + "\" r:id=\"rId" + number + "\"/>";
+        workbookXml.writeEmptyElement("sheet");
+        workbookXml.writeAttribute("name", name);
+        workbookXml.writeAttribute("sheetId", QString::number(sheetIndex));
+        workbookXml.writeAttribute("r:id", QStringLiteral("rId") + QString::number(sheetIndex));
         contentTypes += "<Override PartName=\"/xl/" + sheetPart +
                         "\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/>\n";
         if (hasDrawing) {
@@ -670,11 +744,11 @@ QString ReportXlsx::saveWorkbook(const QString &path, const QList<ReportBook::Sh
     if (anyDrawing)
         contentTypes += R"(<Default Extension="png" ContentType="image/png"/>)";
     contentTypes += "</Types>";
-    workbook += "</sheets></workbook>";
+    workbookXml.writeEndDocument();
     workbookLinks.emplaceBack("styles", "styles.xml");
     if (!package.add("[Content_Types].xml", contentTypes) ||
         !package.add("_rels/.rels", relationships({{"officeDocument", "xl/workbook.xml"}})) ||
-        !package.add("xl/workbook.xml", workbook) ||
+        workbookXml.hasError() || !package.add("xl/workbook.xml", workbook) ||
         !package.add("xl/_rels/workbook.xml.rels", relationships(workbookLinks)) ||
         !package.add("xl/styles.xml", styles.xml()) || !package.finish())
         return packageError();

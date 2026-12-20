@@ -84,8 +84,12 @@ ReportRenderer::ReportRenderer(const ReportDocument &document,
     const int defaultFont = int(m_fonts.size());
     m_fonts.append(layoutFont(fallback));
 
-    // Un text simplu poate continua spre dreapta numai prin spațiu liber.
-    QHash<int, QList<int>> stops;
+    // Marginile obstacolelor se caută separat în cele două direcții.
+    struct RowStops {
+        QList<int> left;
+        QList<int> right;
+    };
+    QHash<int, RowStops> stops;
     const auto locale = ReportNumberFormat::documentLocale(document.root);
     m_cells.reserve(document.cells.size());
     for (const auto &value : document.cells) {
@@ -95,12 +99,21 @@ ReportRenderer::ReportRenderer(const ReportDocument &document,
         const auto text = ReportEngine::evaluate(cell, parameters, locale,
                                                  m_formatWarning.isEmpty() ? &m_formatWarning : nullptr);
         if (rect.width() > 1 || rect.height() > 1 || !text.isEmpty() ||
-            cell.fields.value("backgroundColor").isString() || borders.value("left").toInt() != 0) {
-            for (int row = rect.top(); row <= rect.bottom(); ++row)
-                stops[row].append(rect.left());
+            cell.fields.value("backgroundColor").isString()) {
+            for (int row = rect.top(); row <= rect.bottom(); ++row) {
+                auto &edges = stops[row];
+                edges.right.append(rect.left());
+                edges.left.append(rect.right() + 1);
+            }
         }
-        if (borders.value("right").toInt() != 0)
-            stops[rect.top()].append(rect.right() + 1);
+        if (borders.value("left").toInt() != 0) {
+            stops[rect.top()].right.append(rect.left());
+            stops[rect.top()].left.append(rect.left());
+        }
+        if (borders.value("right").toInt() != 0) {
+            stops[rect.top()].right.append(rect.right() + 1);
+            stops[rect.top()].left.append(rect.right() + 1);
+        }
         const int id = cell.fields.value("font").toInt(-1);
         m_cells.append({{}, cell.fields, text,
                         id >= 0 && id < defaultFont ? id : defaultFont});
@@ -126,24 +139,53 @@ ReportRenderer::ReportRenderer(const ReportDocument &document,
         });
     }
     m_y = offsets(heights);
-    for (auto &row : stops)
-        std::sort(row.begin(), row.end());
+    for (auto &row : stops) {
+        std::sort(row.left.begin(), row.left.end());
+        std::sort(row.right.begin(), row.right.end());
+    }
     for (auto &cell : m_cells) {
         const auto rect = ReportCell{cell.fields}.bounds();
         cell.rect = toLayout(cellRectMm(rect));
-        cell.textWidth = cell.rect.width();
+        cell.textBounds = cell.rect;
         if (!cell.text.isEmpty() && rect.size() == QSize(1, 1) &&
-            !cell.fields.value("wrap").toBool() && alignment(cell.fields).testFlag(Qt::AlignLeft)) {
+            !cell.fields.value("wrap").toBool()) {
             const auto &row = std::as_const(stops).constFind(rect.top()).value();
-            const auto stop = std::upper_bound(row.cbegin(), row.cend(), rect.left());
-            const double end = stop == row.cend() ? m_x.last() : m_x.at(*stop);
-            cell.textWidth = end * kUnitsPerMm - cell.rect.left();
+            const auto align = alignment(cell.fields);
+            const QFontMetricsF metrics(m_fonts.at(cell.font));
+            double textWidth = 0;
+            for (const auto lines = QStringView(cell.text).split(u'\n'); const auto line : lines)
+                textWidth = qMax(textWidth, metrics.horizontalAdvance(line.toString()));
+            const double overflow = qMax(0.0, textWidth + 2 * kPaddingX * kUnitsPerMm - cell.rect.width());
+            const double extension = align.testFlag(Qt::AlignHCenter) ? overflow / 2 : overflow;
+            if (!align.testFlag(Qt::AlignLeft)) {
+                const auto stop = std::upper_bound(row.left.cbegin(), row.left.cend(), rect.left());
+                const double limit = stop == row.left.cbegin() ? 0 : m_x.at(*std::prev(stop)) * kUnitsPerMm;
+                cell.textBounds.setLeft(qMax(limit, cell.rect.left() - extension));
+            }
+            if (!align.testFlag(Qt::AlignRight)) {
+                const auto stop = std::lower_bound(row.right.cbegin(), row.right.cend(), rect.right() + 1);
+                const double limit = (stop == row.right.cend() ? m_x.last() : m_x.at(*stop)) * kUnitsPerMm;
+                cell.textBounds.setRight(qMin(limit, cell.rect.right() + extension));
+            }
         }
         m_maxHeight = qMax(m_maxHeight, cell.rect.height());
     }
-    std::stable_sort(m_cells.begin(), m_cells.end(), [](const Cell &a, const Cell &b) {
-        return a.rect.top() < b.rect.top();
+    std::sort(m_cells.begin(), m_cells.end(), [](const Cell &a, const Cell &b) {
+        return std::pair(a.rect.top(), a.rect.left()) < std::pair(b.rect.top(), b.rect.left());
     });
+    Cell *previous = nullptr;
+    for (auto &cell : m_cells) {
+        if (cell.text.isEmpty())
+            continue;
+        if (previous && previous->rect.top() == cell.rect.top()
+            && previous->rect.right() <= cell.rect.left() && previous->textBounds.right() > cell.textBounds.left()) {
+            // Două texte care revendică același spațiu gol se decupează în zona comună.
+            const double split = (previous->textBounds.right() + cell.textBounds.left()) / 2;
+            previous->textBounds.setRight(split);
+            cell.textBounds.setLeft(split);
+        }
+        previous = &cell;
+    }
 
     for (const auto items = document.images(); const auto &image : items) {
         const auto data = images.value(image.name);
@@ -189,9 +231,7 @@ void ReportRenderer::paint(QPainter &painter, QPointF origin, double zoom) const
                                         [](const Cell &cell, double y) { return cell.rect.top() < y; });
     for (auto it = first; it != m_cells.cend() && it->rect.top() < visible.bottom(); ++it) {
         const auto &cell = *it;
-        auto textRect = cell.rect;
-        textRect.setWidth(cell.textWidth);
-        if (!textRect.intersects(visible))
+        if (!cell.textBounds.intersects(visible))
             continue;
         const auto background = QColor::fromString(cell.fields.value("backgroundColor").toString());
         if (background.isValid())
@@ -200,11 +240,23 @@ void ReportRenderer::paint(QPainter &painter, QPointF origin, double zoom) const
             const auto color = QColor::fromString(cell.fields.value("textColor").toString());
             painter.setPen(color.isValid() ? color : QColor(Qt::black));
             painter.setFont(m_fonts.at(cell.font));
-            const auto content = textRect.adjusted(kPaddingX * kUnitsPerMm, kPaddingY * kUnitsPerMm,
-                                                    -kPaddingX * kUnitsPerMm, -kPaddingY * kUnitsPerMm);
-            if (!content.isEmpty())
+            const auto clip = cell.textBounds.adjusted(kPaddingX * kUnitsPerMm, kPaddingY * kUnitsPerMm,
+                                                        -kPaddingX * kUnitsPerMm, -kPaddingY * kUnitsPerMm);
+            if (!clip.isEmpty()) {
+                auto content = clip;
+                if (alignment(cell.fields).testFlag(Qt::AlignHCenter)) {
+                    // Clipul poate fi asimetric; textul rămâne centrat pe celula sursă.
+                    const double center = cell.rect.center().x();
+                    const double radius = qMax(center - clip.left(), clip.right() - center);
+                    content.setLeft(center - radius);
+                    content.setRight(center + radius);
+                }
+                painter.save();
+                painter.setClipRect(clip, Qt::IntersectClip);
                 painter.drawText(content, textFlags(cell.fields, cell.text, m_fonts.at(cell.font),
                                                     content.width()), cell.text);
+                painter.restore();
+            }
         }
         drawBorders(painter, cell.rect, cell.fields.value("borders").toObject(), kThinLine);
     }

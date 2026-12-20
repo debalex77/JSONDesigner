@@ -11,6 +11,7 @@ public:
         ReportRenderer::Images images;
         ReportEngine::Parameters parameters;
         QFont fallback = QFont(QStringLiteral("Arial"), 10);
+        QString name = {}; // Nume opțional al foii la exportul Excel.
     };
 
     explicit ReportBook(const QList<Sheet> &sheets,

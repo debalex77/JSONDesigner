@@ -2088,6 +2088,14 @@ Extindere %3 × %4</source>
 <context>
     <name>ReportXlsx</name>
     <message>
+        <source>Nume de foaie Excel nevalid sau duplicat: %1.</source>
+        <translation>Недопустимое или повторяющееся имя листа Excel: %1.</translation>
+    </message>
+    <message>
+        <source>Setare de pagină Excel nevalidă: %1.</source>
+        <translation>Недопустимый параметр страницы Excel: %1.</translation>
+    </message>
+    <message>
         <source>Registrul Excel nu conține foi.</source>
         <translation>Книга Excel не содержит листов.</translation>
     </message>

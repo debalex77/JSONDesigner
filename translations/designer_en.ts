@@ -2088,6 +2088,14 @@ Span %3 × %4</translation>
 <context>
     <name>ReportXlsx</name>
     <message>
+        <source>Nume de foaie Excel nevalid sau duplicat: %1.</source>
+        <translation>Invalid or duplicate Excel sheet name: %1.</translation>
+    </message>
+    <message>
+        <source>Setare de pagină Excel nevalidă: %1.</source>
+        <translation>Invalid Excel page setting: %1.</translation>
+    </message>
+    <message>
         <source>Registrul Excel nu conține foi.</source>
         <translation>The Excel workbook contains no worksheets.</translation>
     </message>

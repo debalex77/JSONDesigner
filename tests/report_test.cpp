@@ -135,6 +135,11 @@ class ReportTest : public QObject {
         QVERIFY(doc.updateImage(1, "Logo", QRect(1, 2, 2, 1)).isEmpty());
         QImage logo(16, 8, QImage::Format_ARGB32);
         logo.fill(QColor::fromRgba(0x80ff0000));
+        ReportPageSettings page;
+        page.paperSize = QStringLiteral("Letter");
+        page.scale = 87.5;
+        page.margins = {25.4, 12.7, 25.4, 12.7};
+        doc.root.insert("page", page.toJson());
         const auto original = doc.json();
         const ReportEngine::Parameters parameters{
             {"Amount", 37.5}, {"LargeId", 1234567890123456LL}, {"Flag", true}
@@ -145,6 +150,13 @@ class ReportTest : public QObject {
         const ReportBook::Sheet first{doc, {}, {{"Logo", logo}}, parameters};
         auto second = first;
         second.parameters.insert("Amount", 99);
+        page.paperSize = QStringLiteral("A5");
+        page.landscape = true;
+        page.fitToWidth = true;
+        page.centerHorizontally = true;
+        page.centerVertically = true;
+        second.settings = page;
+        second.name = QStringLiteral("Anexă & detalii");
         const auto error = multipleSheets ? ReportXlsx::saveWorkbook(path, {first, second})
                                           : ReportXlsx::save(path, doc, parameters, first.fallback,
                                                              first.images);
@@ -183,7 +195,9 @@ class ReportTest : public QObject {
         }
         QCOMPARE(parts.size(), multipleSheets ? 15 : 10);
         if (multipleSheets) {
-            QVERIFY(parts.value("xl/workbook.xml").contains("name=\"Raport 2\" sheetId=\"2\" r:id=\"rId2\""));
+            const auto workbook = parts.value("xl/workbook.xml");
+            QVERIFY(workbook.contains("name=\"Raport 1\" sheetId=\"1\" r:id=\"rId1\""));
+            QVERIFY(workbook.contains(QStringLiteral("name=\"Anexă &amp; detalii\" sheetId=\"2\" r:id=\"rId2\"").toUtf8()));
             QVERIFY(parts.value("xl/_rels/workbook.xml.rels").contains("Target=\"worksheets/sheet2.xml\""));
             QVERIFY(parts.value("xl/worksheets/sheet2.xml").contains(">Val: 99</t>"));
             QVERIFY(parts.value("xl/worksheets/_rels/sheet2.xml.rels").contains("../drawings/drawing2.xml"));
@@ -192,6 +206,28 @@ class ReportTest : public QObject {
         }
         const auto sheet = parts.value("xl/worksheets/sheet1.xml");
         QVERIFY(sheet.contains("showGridLines=\"1\""));
+        QVERIFY(sheet.contains("<pageMargins left=\"1\" right=\"1\" top=\"0.5\" bottom=\"0.5\""));
+        QVERIFY(sheet.contains("orientation=\"portrait\" usePrinterDefaults=\"0\" paperSize=\"1\" scale=\"88\""));
+        if (multipleSheets) {
+            const auto appendix = parts.value("xl/worksheets/sheet2.xml");
+            QVERIFY(appendix.contains("<pageSetUpPr fitToPage=\"1\""));
+            QVERIFY(appendix.contains("horizontalCentered=\"1\" verticalCentered=\"1\""));
+            QVERIFY(appendix.contains("orientation=\"landscape\" usePrinterDefaults=\"0\" paperSize=\"11\""));
+            QVERIFY(appendix.contains("fitToWidth=\"1\" fitToHeight=\"0\""));
+
+            auto duplicate = second;
+            duplicate.name = second.name.toUpper();
+            QVERIFY(!ReportXlsx::saveWorkbook(path, {second, duplicate}).isEmpty());
+            second.settings->fitToPage = true;
+            second.settings->paperSize = QStringLiteral("custom");
+            second.settings->size = QSizeF(210, 150);
+            QVERIFY(ReportXlsx::saveWorkbook(dir.filePath("custom.xlsx"), {second}).isEmpty());
+            QFile custom(dir.filePath("custom.xlsx"));
+            QVERIFY(custom.open(QIODevice::ReadOnly));
+            const auto customArchive = custom.readAll();
+            QVERIFY(customArchive.contains("paperWidth=\"150.000000mm\" paperHeight=\"210.000000mm\""));
+            QVERIFY(customArchive.contains("fitToWidth=\"1\" fitToHeight=\"1\""));
+        }
         QVERIFY(sheet.contains("ref=\"A1:B1\""));
         QVERIFY(sheet.contains(QStringLiteral(" =1+1 • Șablon &amp; &lt;text&gt; _x005f_x000A_ ").toUtf8()));
         QVERIFY(sheet.contains("<v>37.5</v>"));
@@ -227,6 +263,39 @@ class ReportTest : public QObject {
             QVERIFY(invalid.contains("2:"));
         QVERIFY(file.open(QIODevice::ReadOnly));
         QCOMPARE(file.readAll(), archive);
+    }
+
+    void alignedTextOverflow() {
+        auto doc = ReportDocument::create(4, 7, 10, 10);
+        for (int row = 0; row < 4; ++row) {
+            doc.setField(row, 3, "text", QString(24, u'W'));
+            doc.setField(row, 3, "hAlign", row == 0 ? "right" : "center");
+        }
+        doc.setField(2, 2, "backgroundColor", "#FFFFFF");
+        doc.setField(2, 4, "borders", QJsonObject{{"right", int(ReportBorder::Thin)}});
+        doc.setField(3, 3, "wrap", true);
+        QImage image(700, 400, QImage::Format_RGB32);
+        image.setDotsPerMeterX(10000);
+        image.setDotsPerMeterY(10000);
+        QPainter painter(&image);
+        ReportRenderer(doc).paint(painter);
+        painter.end();
+        const auto ink = [&image](int row, int col) {
+            for (int y = row * 100 + 5; y < (row + 1) * 100 - 5; ++y)
+                for (int x = col * 100 + 5; x < (col + 1) * 100 - 5; ++x)
+                    if (image.pixelColor(x, y).lightness() < 128)
+                        return true;
+            return false;
+        };
+        QVERIFY(ink(0, 2));
+        QVERIFY(!ink(0, 4));
+        QVERIFY(ink(1, 2));
+        QVERIFY(ink(1, 4));
+        QVERIFY(!ink(2, 2));
+        QVERIFY(ink(2, 4));
+        QVERIFY(!ink(2, 5));
+        QVERIFY(!ink(3, 2));
+        QVERIFY(!ink(3, 4));
     }
 
     void printPages() {

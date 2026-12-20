@@ -37,7 +37,7 @@ private:
         QJsonObject fields;
         QString text;
         int font;
-        double textWidth = 0;
+        QRectF textBounds;
     };
     struct Image {
         QRectF rect;
