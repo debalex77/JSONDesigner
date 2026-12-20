@@ -240,13 +240,27 @@ std::optional<ReportPageSettings> PageSettingsDialog::edit(QWidget *parent,
     header.connectChanges(&scope, update);
     footer.connectChanges(&scope, update);
     QObject::connect(ui.paperSize, &QComboBox::currentIndexChanged, &scope, setFormat);
-    QObject::connect(ui.orientation, &QComboBox::currentIndexChanged, &scope, [&ui, &setFormat, custom] {
+    const auto fitsWidth = [&ui, documentWidth] {
+        constexpr double kWidthToleranceMm = 0.001;
+        const double printable = ui.paperWidth->value() - ui.left->value() - ui.right->value();
+        return documentWidth * ui.scale->value() / 100 <= printable + kWidthToleranceMm;
+    };
+    QObject::connect(ui.orientation, &QComboBox::currentIndexChanged, &scope,
+                     [&ui, &setFormat, &fitsWidth, custom] {
+        // Câmpurile hârtiei au încă dimensiunile orientării precedente.
+        const bool fittedBefore = fitsWidth();
         if (ui.paperSize->currentIndex() == custom) {
             const double width = ui.paperWidth->value();
             ui.paperWidth->setValue(ui.paperHeight->value());
             ui.paperHeight->setValue(width);
         }
         setFormat();
+
+        // Un document care încăpea nu trebuie să se taie la rotirea foii. Cel
+        // împărțit deja pe mai multe pagini în lățime își păstrează scara.
+        if (fittedBefore && !fitsWidth() && !ui.fitToPage->isChecked()) {
+            ui.fitToWidth->setChecked(true);
+        }
     });
     for (auto *field : {ui.paperWidth, ui.paperHeight, ui.left, ui.right, ui.top, ui.bottom, ui.scale})
         QObject::connect(field, &QDoubleSpinBox::valueChanged, &scope, update);

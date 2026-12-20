@@ -10,6 +10,7 @@
 #include "reportpagination.h"
 #include "reportpreviewwidget.h"
 #include "reportpagesettings.h"
+#include "pagesettingsdialog.h"
 #include "reportunits.h"
 #include "jsondesigner.h"
 #include "reportheaderview.h"
@@ -1565,6 +1566,39 @@ class ReportTest : public QObject {
         ReportDocument result;
         QVERIFY(ReportEngine::generate(loaded, {{"Header", {}}}, result).isEmpty());
         QCOMPARE(result.root.value("page"), loaded.root.value("page"));
+    }
+
+    void orientationKeepsDocumentWithinWidth_data() {
+        QTest::addColumn<double>("documentWidth");
+        QTest::addColumn<bool>("fitToPage");
+        QTest::addColumn<bool>("expectedFit");
+        QTest::newRow("no longer fits") << 277.0 << false << true;
+        QTest::newRow("still fits") << 190.0 << false << false;
+        QTest::newRow("already split") << 400.0 << false << false;
+        QTest::newRow("fit to page") << 277.0 << true << false;
+    }
+
+    void orientationKeepsDocumentWithinWidth() {
+        QFETCH(double, documentWidth);
+        QFETCH(bool, fitToPage);
+        QFETCH(bool, expectedFit);
+        ReportPageSettings page;
+        page.landscape = true;
+        page.size = {297, 210};
+        page.margins = {10, 10, 10, 10};
+        page.fitToPage = fitToPage;
+        QTimer::singleShot(0, qApp, [] {
+            auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+            QVERIFY(dialog);
+            QTimer::singleShot(2000, dialog, &QDialog::reject);
+            dialog->findChild<QComboBox *>("orientation")->setCurrentIndex(0);
+            dialog->findChild<QDialogButtonBox *>("buttons")->button(QDialogButtonBox::Ok)->click();
+        });
+        const auto edited = PageSettingsDialog::edit(nullptr, page, {}, documentWidth);
+        QVERIFY(edited);
+        QVERIFY(!edited->landscape);
+        QCOMPARE(edited->fitToWidth, expectedFit);
+        QCOMPARE(edited->fitToPage, fitToPage);
     }
 
     void pageSettingsDialog() {

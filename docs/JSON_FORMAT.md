@@ -705,6 +705,8 @@ trebuie să lase o suprafață imprimabilă de lățime și înălțime pozitive
 în coordonatele machetei este (width − left − right) × 100 / scale.
 Când `fitToWidth` este true, întreaga lățime a documentului se încadrează
 pe lățimea imprimabilă, iar procentul manual se păstrează pentru reutilizare.
+Dialogul paginii bifează singur `fitToWidth` când schimbarea orientării face ca
+un document care încăpea în lățime să nu mai încapă.
 `fitToPage`, `centerHorizontally` și `centerVertically` sunt proprietăți
 booleene opționale, cu valoarea implicită `false`. Când `fitToPage` este
 `true`, conținutul se scalează proporțional ca să încapă pe o singură pagină,
