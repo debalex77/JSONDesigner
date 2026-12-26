@@ -687,7 +687,8 @@ void JSONDesigner::open(QString file)
     showDocument(std::move(d), file);
 }
 
-QString JSONDesigner::openHosted(const QByteArray &json, const QString &name, HostSave save)
+QString JSONDesigner::openHosted(const QByteArray &json, const QString &name, HostSave save,
+                                 const ReportEngine::Parameters &sampleValues)
 {
     ReportDocument document;
     if (const auto error = ReportSerializer::fromJson(json, document); !error.isEmpty())
@@ -698,6 +699,7 @@ QString JSONDesigner::openHosted(const QByteArray &json, const QString &name, Ho
     for (auto *action : {m_ui->newReport, m_ui->openFile, m_ui->saveAs, m_ui->removeReport})
         action->setVisible(false);
     showDocument(std::move(document), {});
+    m_sampleValues = sampleValues;
     return {};
 }
 

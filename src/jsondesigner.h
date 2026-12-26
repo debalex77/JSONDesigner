@@ -24,8 +24,11 @@ public:
     // `false` păstrează modificările și fereastra deschisă.
     using HostSave = std::function<bool(const QByteArray &json)>;
     // Macheta vine din aplicația gazdă și se întoarce la ea: comenzile de fișiere dispar.
+    // `sampleValues` completează previzualizarea; ele se pot schimba din „Previzualizare
+    // parametri” și nu se salvează în machetă.
     // Întoarce eroarea de citire; textul gol înseamnă că macheta s-a deschis.
-    [[nodiscard]] QString openHosted(const QByteArray &json, const QString &name, HostSave save);
+    [[nodiscard]] QString openHosted(const QByteArray &json, const QString &name, HostSave save,
+                                     const ReportEngine::Parameters &sampleValues = {});
     void enablePreferences(QSettings &settings);
     void changeEvent(QEvent *event) override;
 
