@@ -260,8 +260,13 @@ QString ReportSerializer::load(const QString &path, ReportDocument &out)
     if (!f.open(QFile::ReadOnly))
         return f.errorString();
 
+    return fromJson(f.readAll(), out);
+}
+
+QString ReportSerializer::fromJson(const QByteArray &json, ReportDocument &out)
+{
     ReportDocument d;
-    if (const auto error = ReportStructure::decode(f.readAll(), d); !error.isEmpty())
+    if (const auto error = ReportStructure::decode(json, d); !error.isEmpty())
         return error;
     const auto problems = ReportStructure::check(d);
     if (!problems.isEmpty())
@@ -270,6 +275,7 @@ QString ReportSerializer::load(const QString &path, ReportDocument &out)
 
     return {};
 }
+
 QString ReportSerializer::save(const QString &path, const ReportDocument &doc)
 {
     ReportDocument checked;

@@ -70,6 +70,8 @@ namespace ReportSerializer
 
     [[nodiscard]] QString validateCellBlock(const QJsonArray &cells, const QJsonArray &fonts, QSize size);
     QString load(const QString &path, ReportDocument &out);
+    // Aceeași citire și verificare, pentru machetele păstrate de aplicația gazdă.
+    [[nodiscard]] QString fromJson(const QByteArray &json, ReportDocument &out);
     QString save(const QString &path, const ReportDocument &doc);
 
 }
