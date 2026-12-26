@@ -73,5 +73,7 @@ namespace ReportSerializer
     // Aceeași citire și verificare, pentru machetele păstrate de aplicația gazdă.
     [[nodiscard]] QString fromJson(const QByteArray &json, ReportDocument &out);
     QString save(const QString &path, const ReportDocument &doc);
+    // Aceleași verificări ca la salvarea în fișier; `json` rămâne neschimbat la eroare.
+    [[nodiscard]] QString toJson(const ReportDocument &doc, QByteArray &json);
 
 }

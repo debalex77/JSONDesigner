@@ -276,7 +276,7 @@ QString ReportSerializer::fromJson(const QByteArray &json, ReportDocument &out)
     return {};
 }
 
-QString ReportSerializer::save(const QString &path, const ReportDocument &doc)
+QString ReportSerializer::toJson(const ReportDocument &doc, QByteArray &json)
 {
     ReportDocument checked;
     checked.root = doc.root;
@@ -286,11 +286,20 @@ QString ReportSerializer::save(const QString &path, const ReportDocument &doc)
     if (!problems.isEmpty())
         return problems.constFirst().message();
 
+    json = QJsonDocument(doc.json()).toJson();
+    return {};
+}
+
+QString ReportSerializer::save(const QString &path, const ReportDocument &doc)
+{
+    QByteArray bytes;
+    if (const auto error = toJson(doc, bytes); !error.isEmpty())
+        return error;
+
     QSaveFile f(path);
     if (!f.open(QFile::WriteOnly))
         return f.errorString();
 
-    auto bytes = QJsonDocument(doc.json()).toJson();
     if (f.write(bytes) != bytes.size() || !f.commit())
         return f.errorString();
 

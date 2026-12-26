@@ -412,7 +412,8 @@ void JSONDesigner::title()
         setWindowTitle(designerTitle);
         return;
     }
-    const auto name = m_example ? tr("Exemplu de factură")
+    const auto name = m_hostSave ? m_hostName
+                      : m_example ? tr("Exemplu de factură")
                                 : m_path.isEmpty() ? tr("Raport nou") : QFileInfo(m_path).fileName();
     setWindowTitle(QStringLiteral("%1[*] — %2").arg(name, designerTitle));
 }
@@ -506,6 +507,22 @@ void JSONDesigner::setReportActive(bool active)
 
 bool JSONDesigner::save(bool choose)
 {
+    if (m_hostSave) {
+        QByteArray json;
+        if (const auto error = ReportSerializer::toJson(m_ui->view->table.doc, json);
+            !error.isEmpty()) {
+            QMessageBox::warning(this, tr("Eroare la salvare"), error);
+            return false;
+        }
+        if (!m_hostSave(json))
+            return false;
+
+        m_ui->view->history.setClean();
+        setWindowModified(false);
+        statusBar()->showMessage(tr("Salvat în ") + m_hostName, 4000);
+        return true;
+    }
+
     auto file = m_path;
     if (choose || file.isEmpty())
         file = QFileDialog::getSaveFileName(this, tr("Salvare machetă"), file, tr("JSON (*.json)"));
@@ -668,6 +685,20 @@ void JSONDesigner::open(QString file)
     }
 
     showDocument(std::move(d), file);
+}
+
+QString JSONDesigner::openHosted(const QByteArray &json, const QString &name, HostSave save)
+{
+    ReportDocument document;
+    if (const auto error = ReportSerializer::fromJson(json, document); !error.isEmpty())
+        return error;
+
+    m_hostName = name;
+    m_hostSave = std::move(save);
+    for (auto *action : {m_ui->newReport, m_ui->openFile, m_ui->saveAs, m_ui->removeReport})
+        action->setVisible(false);
+    showDocument(std::move(document), {});
+    return {};
 }
 
 void JSONDesigner::showDocument(ReportDocument document, const QString &file)

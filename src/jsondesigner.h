@@ -1,6 +1,7 @@
 #pragma once
 #include "reportengine.h"
 #include <QMainWindow>
+#include <functional>
 #include <memory>
 class QSettings;
 class QComboBox;
@@ -18,6 +19,13 @@ public:
 
     [[nodiscard]] static QString version();
     void open(QString file);
+
+    // Salvarea făcută de aplicația gazdă. Ea arată singură motivul unui refuz;
+    // `false` păstrează modificările și fereastra deschisă.
+    using HostSave = std::function<bool(const QByteArray &json)>;
+    // Macheta vine din aplicația gazdă și se întoarce la ea: comenzile de fișiere dispar.
+    // Întoarce eroarea de citire; textul gol înseamnă că macheta s-a deschis.
+    [[nodiscard]] QString openHosted(const QByteArray &json, const QString &name, HostSave save);
     void enablePreferences(QSettings &settings);
     void changeEvent(QEvent *event) override;
 
@@ -63,6 +71,8 @@ protected:
 private:
     std::unique_ptr<Ui::JSONDesigner> m_ui;
     QString m_path;
+    QString m_hostName;
+    HostSave m_hostSave;
     bool m_example = false;
     QHash<QString, QToolButton *> m_fontButtons;
     QHash<QString, QToolButton *> m_alignmentButtons;
